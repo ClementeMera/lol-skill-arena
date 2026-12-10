@@ -58,6 +58,14 @@ JUNGLER_CHAMPIONS = [
     {"id": "Nidalee", "name": "Nidalee", "role": "Jungla"},
 ]
 
+PRACTICE_CHAMPIONS = [
+    {"id": "Nunu", "name": "Nunu y Willump", "role": "Jungla"},
+    {"id": "Kalista", "name": "Kalista", "role": "Tirador"},
+    {"id": "Xayah", "name": "Xayah", "role": "Tirador"},
+    {"id": "LeeSin", "name": "Lee Sin", "role": "Jungla"},
+    {"id": "Chogath", "name": "Cho'Gath", "role": "Tanque"},
+]
+
 REFERENCE_ITEMS = {
     "berserkers": {"id": "3006", "name": "Botas de Berserker"},
     "recurve_bow": {"id": "1043", "name": "Arco Recurvo"},
@@ -111,9 +119,10 @@ def build_assets_payload(version: str, from_cache: bool) -> dict[str, Any]:
     playable = [{**c, "image": champ_url(c["id"])} for c in PLAYABLE_CHAMPIONS]
     enemies = [{**c, "image": champ_url(c["id"])} for c in ENEMY_CHAMPIONS]
     junglers = [{**c, "image": champ_url(c["id"])} for c in JUNGLER_CHAMPIONS]
+    practice = [{**c, "image": champ_url(c["id"])} for c in PRACTICE_CHAMPIONS]
 
     all_champs: dict[str, str] = {}
-    for group in (playable, enemies, junglers):
+    for group in (playable, enemies, junglers, practice):
         for entry in group:
             all_champs[entry["id"]] = entry["image"]
 
@@ -141,6 +150,7 @@ def build_assets_payload(version: str, from_cache: bool) -> dict[str, Any]:
             "playable": playable,
             "enemies": enemies,
             "junglers": junglers,
+            "practice": practice,
             "by_id": all_champs,
         },
         "spells": spells,

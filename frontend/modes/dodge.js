@@ -1,7 +1,9 @@
 /**
- * Mode 2: Skillshot Dodge & Reaction
- * 100% pure right-click movement dodging in a river/midlane arena.
- * Zero shadowBlur, zero per-frame gradients, zero custom cursor.
+ * Modo 2: Dodgear (Esquiva de Skillshots)
+ * Escalado progresivo segundo a segundo durante los 60s de partida:
+ * - Más proyectiles simultáneos, mayor velocidad, pausas más cortas y patrones cruzados.
+ * - A partir de los 30–40s la intensidad se vuelve muy exigente.
+ * - 100% clic derecho fluido, sin shadowBlur ni gradientes por frame.
  */
 
 import {
@@ -15,24 +17,27 @@ import {
 const DIFFICULTIES = {
   normal: {
     label: "Fácil",
-    spawnBase: 1.32,
-    spawnMin: 0.62,
-    speedMult: 0.9,
-    fanCount: 3,
+    spawnStart: 1.25,
+    spawnEnd: 0.34,
+    speedBase: 0.9,
+    fanBase: 3,
+    crossStartSec: 22,
   },
   soloq: {
     label: "Normal",
-    spawnBase: 1.04,
-    spawnMin: 0.46,
-    speedMult: 1.05,
-    fanCount: 4,
+    spawnStart: 1.05,
+    spawnEnd: 0.25,
+    speedBase: 1.02,
+    fanBase: 4,
+    crossStartSec: 16,
   },
   challenger: {
     label: "Retador",
-    spawnBase: 0.82,
-    spawnMin: 0.35,
-    speedMult: 1.22,
-    fanCount: 5,
+    spawnStart: 0.86,
+    spawnEnd: 0.19,
+    speedBase: 1.14,
+    fanBase: 5,
+    crossStartSec: 12,
   },
 };
 
@@ -52,7 +57,7 @@ export class DodgeMode {
       x: this.w / 2,
       y: this.h * 0.48,
       radius: 21,
-      speed: 305,
+      speed: 312,
       hp: 300,
       maxHp: 300,
       targetX: this.w / 2,
@@ -61,12 +66,12 @@ export class DodgeMode {
       invulnTimer: 0,
     };
 
-    this.spawnTimer = 0.85;
+    this.spawnTimer = 0.75;
     this.projectiles = [];
     this.beams = [];
     this.casters = [];
 
-    // Metrics
+    // Métricas
     this.dodgedCount = 0;
     this.hitsTaken = 0;
     this.reactionSamples = [];
@@ -90,7 +95,7 @@ export class DodgeMode {
     for (const threat of this.activeThreats) {
       if (!threat.reacted) {
         const ms = now - threat.spawnTime;
-        if (ms >= 75 && ms <= 1400) {
+        if (ms >= 70 && ms <= 1400) {
           this.reactionSamples.push(ms);
         }
         threat.reacted = true;
@@ -111,30 +116,59 @@ export class DodgeMode {
     }
   }
 
-  _pickEdgeOrigin() {
-    const side = Math.floor(Math.random() * 4);
-    if (side === 0) return { x: 26, y: 80 + Math.random() * (this.h - 210) };
-    if (side === 1) return { x: this.w - 26, y: 80 + Math.random() * (this.h - 210) };
-    if (side === 2) return { x: 60 + Math.random() * (this.w - 120), y: 54 };
-    return { x: 60 + Math.random() * (this.w - 120), y: this.h - 115 };
+  _pickOriginFromSide(side) {
+    if (side === 0) return { side, x: 26, y: 82 + Math.random() * (this.h - 210) };
+    if (side === 1) return { side, x: this.w - 26, y: 82 + Math.random() * (this.h - 210) };
+    if (side === 2) return { side, x: 64 + Math.random() * (this.w - 128), y: 56 };
+    return { side, x: 64 + Math.random() * (this.w - 128), y: this.h - 116 };
   }
 
-  _spawnSkillshot() {
-    const origin = this._pickEdgeOrigin();
-    const leadX = this.player.x + (Math.random() - 0.5) * 42;
-    const leadY = this.player.y + (Math.random() - 0.5) * 42;
+  _pickEdgeOrigin(excludeSide = -1) {
+    const sides = [0, 1, 2, 3].filter((s) => s !== excludeSide);
+    const side = sides[Math.floor(Math.random() * sides.length)];
+    return this._pickOriginFromSide(side);
+  }
+
+  /** Factor de escalado continuo segundo a segundo (muy intenso entre 30s y 40s+) */
+  _getIntensityState() {
+    const t = this.elapsed;
+    const progress = Math.min(1, t / SESSION_DURATION);
+    // Aceleración pronunciada hacia los 30-40s
+    const speedScale = this.cfg.speedBase * (1 + t * 0.0135 + (t > 28 ? (t - 28) * 0.008 : 0));
+    const telegraphScale = Math.max(0.56, 1 - progress * 0.44);
+
+    let phaseLabel = "Nv. 1";
+    let phaseColor = COLORS.cyan;
+    if (t >= 40) {
+      phaseLabel = "Nv. 5 · CAOS";
+      phaseColor = "#FF4655";
+    } else if (t >= 30) {
+      phaseLabel = "Nv. 4 · EXTREMO";
+      phaseColor = "#FF8C32";
+    } else if (t >= 20) {
+      phaseLabel = "Nv. 3 · ALTA";
+      phaseColor = "#F5C249";
+    } else if (t >= 10) {
+      phaseLabel = "Nv. 2 · MEDIA";
+      phaseColor = "#2EE59D";
+    }
+
+    return { t, progress, speedScale, telegraphScale, phaseLabel, phaseColor };
+  }
+
+  _spawnSingleSkillshot(origin, speedScale, telegraphScale, forcedKind = null) {
+    const leadSpread = Math.max(12, 42 - this.elapsed * 0.5);
+    const leadX = this.player.x + (Math.random() - 0.5) * leadSpread;
+    const leadY = this.player.y + (Math.random() - 0.5) * leadSpread;
     const angle = Math.atan2(leadY - origin.y, leadX - origin.x);
 
     const roll = Math.random();
-    const speedMult = this.cfg.speedMult * (1 + this.elapsed * 0.005);
-    this.activeThreats.push({
-      spawnTime: performance.now(),
-      reacted: false,
-      expiresAt: performance.now() + 1800,
-    });
+    const kind =
+      forcedKind ||
+      (roll < 0.34 ? "ezreal_q" : roll < 0.6 ? "hook" : roll < 0.8 ? "lux_r" : "fan");
 
-    if (roll < 0.34) {
-      this._registerCaster("Ezreal", origin.x, origin.y, 1.1);
+    if (kind === "ezreal_q") {
+      this._registerCaster("Ezreal", origin.x, origin.y, 1.0);
       this.projectiles.push({
         kind: "ezreal_q",
         originX: origin.x,
@@ -142,18 +176,18 @@ export class DodgeMode {
         x: origin.x,
         y: origin.y,
         angle,
-        speed: 640 * speedMult,
+        speed: 630 * speedScale,
         radius: 10,
         length: 36,
-        telegraph: 0.25,
+        telegraph: Math.max(0.14, 0.24 * telegraphScale),
         age: 0,
         color: "#0AC8B9",
         closestDist: Infinity,
         hit: false,
       });
-    } else if (roll < 0.62) {
+    } else if (kind === "hook") {
       const caster = Math.random() < 0.5 ? "Blitzcrank" : "Thresh";
-      this._registerCaster(caster, origin.x, origin.y, 1.5);
+      this._registerCaster(caster, origin.x, origin.y, 1.35);
       this.projectiles.push({
         kind: "hook",
         originX: origin.x,
@@ -161,23 +195,23 @@ export class DodgeMode {
         x: origin.x,
         y: origin.y,
         angle,
-        speed: 480 * speedMult,
+        speed: 470 * speedScale,
         radius: 17,
         length: 28,
-        telegraph: 0.34,
+        telegraph: Math.max(0.19, 0.33 * telegraphScale),
         age: 0,
         color: caster === "Blitzcrank" ? "#F5C249" : "#2EE59D",
         closestDist: Infinity,
         hit: false,
       });
-    } else if (roll < 0.8) {
-      this._registerCaster("Lux", origin.x, origin.y, 1.6);
+    } else if (kind === "lux_r") {
+      this._registerCaster("Lux", origin.x, origin.y, 1.45);
       this.beams.push({
         x: origin.x,
         y: origin.y,
         angle,
         width: 50,
-        chargeDuration: Math.max(0.68, 0.92 / this.cfg.speedMult),
+        chargeDuration: Math.max(0.46, 0.88 * telegraphScale),
         fireDuration: 0.22,
         age: 0,
         didHit: false,
@@ -185,9 +219,10 @@ export class DodgeMode {
       });
     } else {
       const caster = Math.random() < 0.5 ? "Ahri" : "Morgana";
-      this._registerCaster(caster, origin.x, origin.y, 1.3);
-      const count = this.cfg.fanCount;
-      const spread = 0.54;
+      this._registerCaster(caster, origin.x, origin.y, 1.2);
+      const extraFan = this.elapsed >= 34 ? 2 : this.elapsed >= 20 ? 1 : 0;
+      const count = Math.min(7, this.cfg.fanBase + extraFan);
+      const spread = 0.52 + extraFan * 0.08;
       for (let i = 0; i < count; i++) {
         const offset = count === 1 ? 0 : -spread / 2 + (spread * i) / (count - 1);
         this.projectiles.push({
@@ -197,15 +232,49 @@ export class DodgeMode {
           x: origin.x,
           y: origin.y,
           angle: angle + offset,
-          speed: 435 * speedMult,
-          radius: 12,
+          speed: 420 * speedScale,
+          radius: 11.5,
           length: 22,
-          telegraph: 0.36,
+          telegraph: Math.max(0.2, 0.34 * telegraphScale),
           age: 0,
           color: caster === "Ahri" ? "#FF75B5" : "#B37BFF",
           closestDist: Infinity,
           hit: false,
         });
+      }
+    }
+  }
+
+  _spawnWave() {
+    const { t, speedScale, telegraphScale } = this._getIntensityState();
+    this.activeThreats.push({
+      spawnTime: performance.now(),
+      reacted: false,
+      expiresAt: performance.now() + 1700,
+    });
+
+    const firstOrigin = this._pickEdgeOrigin();
+    this._spawnSingleSkillshot(firstOrigin, speedScale, telegraphScale);
+
+    // Patrón cruzado desde borde perpendicular/opuesto a medida que avanza el reloj
+    if (t >= this.cfg.crossStartSec) {
+      const crossChance = Math.min(0.85, 0.32 + (t - this.cfg.crossStartSec) * 0.025);
+      if (Math.random() < crossChance) {
+        const perpSide = firstOrigin.side < 2 ? (Math.random() < 0.5 ? 2 : 3) : Math.random() < 0.5 ? 0 : 1;
+        const secondOrigin = this._pickOriginFromSide(perpSide);
+        const secondKind = Math.random() < 0.55 ? "ezreal_q" : "hook";
+        this._spawnSingleSkillshot(secondOrigin, speedScale * 0.98, telegraphScale, secondKind);
+      }
+    }
+
+    // Desde los 30-35s en adelante, ráfagas triples cruzadas que exigen reflejos rápidos
+    if (t >= 30) {
+      const tripleChance = Math.min(0.65, 0.22 + (t - 30) * 0.022);
+      if (Math.random() < tripleChance) {
+        const oppSide = firstOrigin.side === 0 ? 1 : firstOrigin.side === 1 ? 0 : firstOrigin.side === 2 ? 3 : 2;
+        const thirdOrigin = this._pickOriginFromSide(oppSide);
+        const thirdKind = Math.random() < 0.45 ? "lux_r" : "ezreal_q";
+        this._spawnSingleSkillshot(thirdOrigin, speedScale, telegraphScale, thirdKind);
       }
     }
   }
@@ -223,7 +292,7 @@ export class DodgeMode {
   _damagePlayer(sourceLabel) {
     if (this.player.invulnTimer > 0) return;
     this.player.hp = Math.max(0, this.player.hp - 100);
-    this.player.invulnTimer = 0.9;
+    this.player.invulnTimer = 0.85;
     this.hitsTaken += 1;
     this.streak = 0;
     this.screenShake = 8;
@@ -277,12 +346,13 @@ export class DodgeMode {
       }
     }
 
+    // Spawner con intervalo decreciente segundo a segundo
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
-      this._spawnSkillshot();
-      const progress = Math.min(1, this.elapsed / SESSION_DURATION);
-      const interval = this.cfg.spawnBase - (this.cfg.spawnBase - this.cfg.spawnMin) * progress;
-      this.spawnTimer = interval * (0.82 + Math.random() * 0.36);
+      this._spawnWave();
+      const ramp = Math.min(1, Math.pow(this.elapsed / 44, 1.15));
+      const baseInterval = this.cfg.spawnStart - (this.cfg.spawnStart - this.cfg.spawnEnd) * ramp;
+      this.spawnTimer = baseInterval * (0.84 + Math.random() * 0.3);
     }
 
     this.casters = this.casters.filter((c) => {
@@ -376,15 +446,15 @@ export class DodgeMode {
     const reactionBonus = avgReactionMs > 0 ? Math.max(0, 650 - avgReactionMs) * 2.2 : 0;
     const score = Math.max(
       0,
-      Math.round(survived * 42 + this.dodgedCount * 55 + reactionBonus - this.hitsTaken * 320)
+      Math.round(survived * 48 + this.dodgedCount * 55 + reactionBonus - this.hitsTaken * 320)
     );
 
     const grade =
       this.player.hp > 0 && this.hitsTaken === 0
         ? "S+"
-        : survived >= 52
+        : survived >= 50
           ? "S"
-          : survived >= 40
+          : survived >= 38
             ? "A"
             : survived >= 25
               ? "B"
@@ -394,7 +464,7 @@ export class DodgeMode {
       score,
       grade,
       difficultyLabel: this.cfg.label,
-      headline: this.player.hp > 0 ? "¡Sobreviviste en el río!" : "Derrota",
+      headline: this.player.hp > 0 ? "¡Victoria en el carril central!" : "Derrota",
       metrics: {
         survived_seconds: survived,
         dodged_count: this.dodgedCount,
@@ -416,7 +486,6 @@ export class DodgeMode {
   _drawRiverBackdrop(ctx) {
     drawArenaFloor(ctx, this.w, this.h, "river");
 
-    // Flat river channel + batched shimmer lines (zero gradients)
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(0, this.h * 0.24);
@@ -431,7 +500,7 @@ export class DodgeMode {
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     for (let i = 0; i < 5; i++) {
-      const offset = ((this.elapsed * 32 + i * 230) % (this.w + 180)) - 90;
+      const offset = ((this.elapsed * 36 + i * 230) % (this.w + 180)) - 90;
       const y = this.h * 0.34 + (offset / this.w) * (this.h * 0.44);
       ctx.moveTo(offset - 26, y - 6);
       ctx.lineTo(offset + 34, y + 10);
@@ -456,7 +525,6 @@ export class DodgeMode {
     this._drawRiverBackdrop(ctx);
     this.ctx.effects.drawGround(ctx);
 
-    // Draw Lux R beams (pure flat strokes, zero shadowBlur)
     for (const b of this.beams) {
       const endX = b.x + Math.cos(b.angle) * 1400;
       const endY = b.y + Math.sin(b.angle) * 1400;
@@ -488,7 +556,6 @@ export class DodgeMode {
       ctx.restore();
     }
 
-    // Draw projectiles & telegraphs (zero shadowBlur)
     for (const p of this.projectiles) {
       ctx.save();
       if (p.age < p.telegraph) {
@@ -533,7 +600,6 @@ export class DodgeMode {
       ctx.restore();
     }
 
-    // Enemy caster portraits along edges
     for (const c of this.casters) {
       const alpha = Math.min(1, (c.duration - c.age) * 2.5);
       ctx.save();
@@ -550,7 +616,6 @@ export class DodgeMode {
       ctx.restore();
     }
 
-    // Player champion
     const blinkHide = this.player.invulnTimer > 0 && Math.floor(this.player.invulnTimer * 16) % 2 === 0;
     if (!blinkHide) {
       drawChampionUnit(ctx, {
@@ -574,6 +639,7 @@ export class DodgeMode {
           this.reactionSamples.reduce((a, b) => a + b, 0) / this.reactionSamples.length
         )} ms`
       : "—";
+    const { phaseLabel, phaseColor } = this._getIntensityState();
 
     drawTopBadges(
       ctx,
@@ -584,6 +650,7 @@ export class DodgeMode {
         { label: "Reacción", value: avgMs, color: "#FFE27A" },
       ],
       [
+        { label: "Intensidad", value: phaseLabel, color: phaseColor },
         { label: "Combo", value: `×${this.streak}`, color: "#2EE59D" },
       ]
     );

@@ -1,7 +1,11 @@
 /**
- * Controlador principal del cliente — Arena de Entrenamiento LoL.
- * Cursor nativo sin lag, getBoundingClientRect() cacheado en resize/scroll,
- * mapeo directo con pointermove/pointerdown, bucle 60+ FPS y persistencia SQLite.
+ * Controlador principal — Arena de Entrenamiento LoL.
+ * Flujo en 5 pasos:
+ *   1. Portada inicial (con soporte de enlaces de desafío ?reto=1&modo=...&rival=...&puntaje=...)
+ *   2. Nombre de Invocador (persistido en localStorage)
+ *   3. Menú Principal de Modos (5 modos con ilustraciones SVG Hextech)
+ *   4. Partida (briefing 100% en español + Canvas 60+ FPS sin lag + Modo de Prueba en vivo)
+ *   5. Fin de Partida (Resumen + Ranking actualizado + Desafiar a un amigo)
  */
 
 import { soundEngine } from "/sound.js";
@@ -10,6 +14,7 @@ import { KitingMode } from "/modes/kiting.js";
 import { DodgeMode } from "/modes/dodge.js";
 import { SmiteMode } from "/modes/smite.js";
 import { MacroMode } from "/modes/macro.js";
+import { PracticeMode } from "/modes/practice.js";
 
 const DEFAULT_KEYBINDS = {
   attackMove: "a",
@@ -17,26 +22,29 @@ const DEFAULT_KEYBINDS = {
   quickAttackMove: true,
 };
 
+const COMPETITIVE_MODES = ["kiting", "dodge", "smite", "macro"];
+
 const MODE_CONFIG = {
   kiting: {
     name: "Kittear",
     shortName: "Kittear",
+    briefingTitle: "Arena de Kitteo",
     eyebrow: "MECÁNICAS DE TIRADOR · 45 SEGUNDOS",
-    desc: "Pegá y movete sin perder DPS mientras mantenés distancia de Darius cancelando la animación justa al terminar el ataque.",
+    desc: "Mantené distancia contra un luchador cuerpo a cuerpo mientras maximizás tu daño cancelando la animación de ataque apenas sale el proyectil.",
     controls: (kb) => [
-      { key: kb.attackMove.toUpperCase(), label: "Ataque rápido" },
+      { key: kb.attackMove.toUpperCase(), label: `Ataque con movimiento (${kb.attackMove.toUpperCase()})` },
       { key: "Clic der.", label: "Moverse / Atacar a Darius" },
     ],
     tips: [
-      "Hacé clic derecho en el suelo para moverte al instante apenas sale el proyectil.",
-      "Presioná la tecla de ataque para disparar automáticamente sin caminar hacia el enemigo.",
-      "Si te movés antes de que se llene la barra de casteo (20%), cancelás el básico y sumás un Fallo.",
+      "Hacé clic derecho en el suelo para cancelar animación de retroceso y alejarte apenas sale el proyectil.",
+      "Usá Ataque con movimiento (A) para disparar sin caminar por error hacia el enemigo.",
+      "Observá la barra de animación de ataque (20%): si te movés antes de que se llene, cancelás el ataque y sumás un Fallo.",
     ],
     difficultyLabel: "Dificultad",
     difficulties: [
-      { id: "early", label: "Fácil · Early (1.15 VA)", as: 1.15 },
-      { id: "mid", label: "Normal · Mid (1.75 VA)", as: 1.75 },
-      { id: "late", label: "Difícil · Late (2.40 VA)", as: 2.4 },
+      { id: "early", label: "Fácil (1.15 VA)", as: 1.15 },
+      { id: "mid", label: "Normal (1.75 VA)", as: 1.75 },
+      { id: "late", label: "Difícil (2.40 VA)", as: 2.4 },
     ],
     defaultDifficulty: "mid",
     ctor: KitingMode,
@@ -44,12 +52,13 @@ const MODE_CONFIG = {
   dodge: {
     name: "Dodgear",
     shortName: "Dodgear",
-    eyebrow: "REFLEJOS EN EL RÍO · 60 SEGUNDOS",
-    desc: "Esquivá tiros de habilidad telegrafiados en el río usando únicamente clics derechos limpios y cambios rápidos de dirección.",
+    briefingTitle: "Esquiva de Skillshots",
+    eyebrow: "REFLEJOS EN EL CARRIL CENTRAL · 60 SEGUNDOS",
+    desc: "Sobreviví en el río del carril central esquivando tiros de habilidad telegrafiados. La dificultad sube segundo a segundo hasta volverse extrema entre los 30 y 40 segundos.",
     controls: () => [{ key: "Clic der.", label: "Moverse y esquivar" }],
     tips: [
       "Movete en perpendicular a las líneas de aviso para salir rápido del área de impacto.",
-      "Esquivá disparos de Ezreal, ganchos de Blitzcrank/Thresh, rayos de Lux y abanicos.",
+      "Esquivá disparos de Ezreal, ganchos de Blitzcrank/Thresh, rayos de Lux y patrones cruzados.",
       "Tu tiempo de reacción se mide desde que aparece la amenaza hasta tu clic evasivo.",
     ],
     difficultyLabel: "Dificultad",
@@ -64,40 +73,42 @@ const MODE_CONFIG = {
   smite: {
     name: "Smitear",
     shortName: "Smitear",
+    briefingTitle: "Duelo de Smite",
     eyebrow: "DUELO DE OBJETIVOS · 5 RONDAS",
     desc: "Asegurá Barón Nashor y Dragón Anciano bajo ráfagas de daño impredecibles antes de que el jungla rival los robe.",
     controls: (kb) => [
       { key: `${kb.smite.toUpperCase()} / F`, label: "Lanzar Smite" },
-      { key: "Clic izq.", label: "Smite directo al objetivo" },
+      { key: "Clic izq.", label: "Smite directo sobre el objetivo" },
     ],
     tips: [
-      "Seguí la marca dorada en la barra gigante superior que indica el umbral exacto de Smite.",
-      "Leé las ráfagas de habilidades: si tirás Smite antes de tiempo, el jungla rival lo asegura.",
-      "Cuanto más rápido reacciones al entrar en rango letal, mayor será tu Puntaje.",
+      "Seguí la marca dorada en la barra gigante superior con los valores actuales de LoL (600 / 1000 / 1400).",
+      "Leé las ráfagas de habilidades: si tirás Smite antes de tiempo, el jungla rival asegura el objetivo.",
+      "Cuanto más rápido reacciones al cruzar el umbral letal, mayor será tu Puntaje.",
     ],
-    difficultyLabel: "Dificultad",
+    difficultyLabel: "Nivel de Smite",
     difficulties: [
-      { id: "600", label: "Fácil · 600 HP" },
-      { id: "900", label: "Normal · 900 HP" },
-      { id: "1200", label: "Difícil · 1200 HP" },
+      { id: "600", label: "600 · Base" },
+      { id: "1000", label: "1000 · Mejorado" },
+      { id: "1400", label: "1400 · Completo" },
     ],
-    defaultDifficulty: "900",
+    defaultDifficulty: "1000",
     ctor: SmiteMode,
   },
   macro: {
     name: "Visión al mapa",
     shortName: "Visión al mapa",
-    eyebrow: "FARMEO Y MINIMAPA · 60 SEGUNDOS",
-    desc: "Farméa cada súbdito con el último golpe mientras vigilás el minimapa táctico para pingear al jungla enemigo al instante.",
+    briefingTitle: "Farmeo y Visión al Mapa",
+    eyebrow: "ÚLTIMO GOLPE Y MINIMAPA · 60 SEGUNDOS",
+    desc: "Farméa cada súbdito con el último golpe mientras vigilás el minimapa táctico para lanzar la Alerta de peligro cuando asome el jungla rival.",
     controls: (kb) => [
-      { key: kb.attackMove.toUpperCase(), label: "Último golpe" },
-      { key: "Clic der.", label: "Moverse / Farmear" },
-      { key: "1–4 / Clic izq.", label: "Ping en el minimapa" },
+      { key: kb.attackMove.toUpperCase(), label: `Ataque con movimiento (${kb.attackMove.toUpperCase()})` },
+      { key: "Clic der.", label: "Moverse / Último golpe" },
+      { key: "1–4 / Clic izq.", label: "Alerta de peligro en minimapa" },
     ],
     tips: [
       "Pegale al súbdito cuando su vida baje de la línea blanca para llevarte el oro completo.",
       "El jungla enemigo aparece solo 1.5 segundos en Río Top, Arbusto Mid, Río Bot o Jungla propia.",
-      "Presioná 1–4 o hacé clic en esa zona del minimapa para alertar el gank sin perder súbditos.",
+      "Presioná 1–4 o hacé clic en esa zona del minimapa para lanzar la Alerta de peligro sin perder súbditos.",
     ],
     difficultyLabel: "Dificultad",
     difficulties: [
@@ -107,6 +118,28 @@ const MODE_CONFIG = {
     ],
     defaultDifficulty: "diamante",
     ctor: MacroMode,
+  },
+  practice: {
+    name: "Modo de Prueba",
+    shortName: "Modo de Prueba",
+    briefingTitle: "Modo de Prueba: Combos + Smite",
+    eyebrow: "PRÁCTICA LIBRE SIN DERROTA",
+    desc: "Practicá el timing exacto de combinar habilidades de alto daño (Nunu Q, Kalista E, Xayah E, Lee Sin Q2 o Cho'Gath R) con Smite de 600, 1000 o 1400 sobre Barón, Dragón Anciano o Heraldo.",
+    controls: (kb) => [
+      { key: "Q / E / R", label: "Habilidad del campeón elegido" },
+      { key: `${kb.smite.toUpperCase()} / F`, label: "Lanzar Smite" },
+      { key: "A / Clic", label: "Acumular lanzas o plumas" },
+    ],
+    tips: [
+      "Cambiá de objetivo, nivel de Smite o campeón en vivo desde la barra superior en cualquier momento.",
+      "La marca dorada indica el daño de Smite y la marca cian muestra el umbral combinado Habilidad + Smite.",
+      "No hay derrota: si el objetivo sobrevive o muere, podés reiniciarlo al instante para repetir el combo.",
+    ],
+    difficultyLabel: "",
+    difficulties: [],
+    defaultDifficulty: "practice",
+    ctor: PracticeMode,
+    isPractice: true,
   },
 };
 
@@ -119,51 +152,107 @@ class ArenaApp {
     this.images = new Map();
     this.effects = new EffectsManager();
 
+    this.currentScreen = "cover"; // 'cover' | 'name' | 'menu' | 'arena'
     this.currentModeId = "kiting";
     this.difficultyByMode = {
       kiting: "mid",
       dodge: "soloq",
-      smite: "900",
+      smite: "1000",
       macro: "diamante",
+      practice: "practice",
     };
+
+    this.practiceConfig = {
+      objective: "baron",
+      smiteDamage: 1000,
+      champion: "nunu",
+      drainEnabled: true,
+    };
+
     this.selectedChampionId = localStorage.getItem("lol_arena_champ") || "Jinx";
-    this.playerName = localStorage.getItem("lol_arena_player") || "Invocador";
+    this.playerName = localStorage.getItem("lol_arena_player") || "";
     this.keybinds = this._loadKeybinds();
+
+    this.challenge = this._parseChallengeFromUrl();
+    this.lastSessionScore = 0;
 
     this.activeSession = null;
     this.isRunning = false;
     this.rafId = null;
     this.lastFrameTime = 0;
 
-    // Rectángulo cacheado para lectura de mouse con 0 overhead
+    // Rectángulo cacheado para lectura de mouse sin lag
     this.canvasRect = { left: 0, top: 0, scaleX: 1, scaleY: 1 };
     this.mouse = { x: this.canvas.width / 2, y: this.canvas.height / 2, inside: false };
     this.cursorState = "default";
 
     this.lbTab = "top10";
     this.latestLeaderboard = null;
+    this.modalRankMode = "kiting";
     this.listeningBindKey = null;
+    this.toastTimer = null;
 
     this._cacheDom();
     this._updateCanvasRect();
     this._bindEvents();
     this._initAudioUi();
-    this._renderBriefing();
-    this._renderKeyHints();
-    this._startIdleRender();
+    this._applyChallengeBanners();
+    this._syncPlayerHeader();
+    this.showScreen("cover");
 
     this.bootstrap();
   }
 
+  _parseChallengeFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("reto") !== "1") return null;
+    const rawMode = (params.get("modo") || "").toLowerCase();
+    if (!COMPETITIVE_MODES.includes(rawMode)) return null;
+    const rival = (params.get("rival") || "Un amigo").trim().slice(0, 32) || "Un amigo";
+    const puntaje = Math.max(0, Math.round(Number(params.get("puntaje") || 0)));
+    return { mode: rawMode, rival, score: puntaje };
+  }
+
   _cacheDom() {
     this.dom = {
+      brandHomeBtn: document.getElementById("brandHomeBtn"),
       patchBadge: document.getElementById("patchBadge"),
-      playerNameInput: document.getElementById("playerNameInput"),
+      headerPlayerPill: document.getElementById("headerPlayerPill"),
+      headerPlayerName: document.getElementById("headerPlayerName"),
       muteBtn: document.getElementById("muteBtn"),
       muteIcon: document.getElementById("muteIcon"),
       volumeSlider: document.getElementById("volumeSlider"),
       openKeybindsBtn: document.getElementById("openKeybindsBtn"),
-      modeTabs: document.getElementById("modeTabs"),
+
+      screenCover: document.getElementById("screenCover"),
+      coverChallengeBanner: document.getElementById("coverChallengeBanner"),
+      coverPlayBtn: document.getElementById("coverPlayBtn"),
+      coverRankingBtn: document.getElementById("coverRankingBtn"),
+
+      screenName: document.getElementById("screenName"),
+      nameChallengeBanner: document.getElementById("nameChallengeBanner"),
+      summonerForm: document.getElementById("summonerForm"),
+      summonerNameStepInput: document.getElementById("summonerNameStepInput"),
+      nameBackBtn: document.getElementById("nameBackBtn"),
+
+      screenMenu: document.getElementById("screenMenu"),
+      menuRankingBtn: document.getElementById("menuRankingBtn"),
+      modeCardsGrid: document.getElementById("modeCardsGrid"),
+
+      screenArena: document.getElementById("screenArena"),
+      backToMenuBtn: document.getElementById("backToMenuBtn"),
+      activeModeBadge: document.getElementById("activeModeBadge"),
+      activeChallengePill: document.getElementById("activeChallengePill"),
+      competitiveConfigBar: document.getElementById("competitiveConfigBar"),
+      practiceConfigBar: document.getElementById("practiceConfigBar"),
+      practiceObjectiveSelect: document.getElementById("practiceObjectiveSelect"),
+      practiceSmiteSelect: document.getElementById("practiceSmiteSelect"),
+      practiceChampSelect: document.getElementById("practiceChampSelect"),
+      practiceDrainToggleBtn: document.getElementById("practiceDrainToggleBtn"),
+      practiceResetBossBtn: document.getElementById("practiceResetBossBtn"),
+      arenaLayoutGrid: document.getElementById("arenaLayoutGrid"),
+      leaderboardSidebar: document.getElementById("leaderboardSidebar"),
+
       championSelector: document.getElementById("championSelector"),
       difficultyLabel: document.getElementById("difficultyLabel"),
       difficultySelector: document.getElementById("difficultySelector"),
@@ -172,6 +261,7 @@ class ArenaApp {
       toolbarKeyHints: document.getElementById("toolbarKeyHints"),
       restartBtn: document.getElementById("restartBtn"),
       stopBtn: document.getElementById("stopBtn"),
+
       briefingOverlay: document.getElementById("briefingOverlay"),
       briefingEyebrow: document.getElementById("briefingEyebrow"),
       briefingTitle: document.getElementById("briefingTitle"),
@@ -179,28 +269,94 @@ class ArenaApp {
       briefingControls: document.getElementById("briefingControls"),
       briefingTips: document.getElementById("briefingTips"),
       startSessionBtn: document.getElementById("startSessionBtn"),
+
       summaryOverlay: document.getElementById("summaryOverlay"),
       summaryModeLabel: document.getElementById("summaryModeLabel"),
       summaryHeadline: document.getElementById("summaryHeadline"),
+      summaryPlayerName: document.getElementById("summaryPlayerName"),
       summaryGrade: document.getElementById("summaryGrade"),
+      summaryChallengeResult: document.getElementById("summaryChallengeResult"),
       summaryScore: document.getElementById("summaryScore"),
       summaryPbValue: document.getElementById("summaryPbValue"),
       summaryPbDelta: document.getElementById("summaryPbDelta"),
       summaryMetricsGrid: document.getElementById("summaryMetricsGrid"),
+      summaryRankingMode: document.getElementById("summaryRankingMode"),
       summarySaveStatus: document.getElementById("summarySaveStatus"),
+      summaryRankingList: document.getElementById("summaryRankingList"),
+      challengeFriendBtn: document.getElementById("challengeFriendBtn"),
       playAgainBtn: document.getElementById("playAgainBtn"),
-      backToBriefingBtn: document.getElementById("backToBriefingBtn"),
+      summaryBackMenuBtn: document.getElementById("summaryBackMenuBtn"),
+
       leaderboardModeName: document.getElementById("leaderboardModeName"),
       sidebarPbChip: document.getElementById("sidebarPbChip"),
       leaderboardList: document.getElementById("leaderboardList"),
+
+      rankingModal: document.getElementById("rankingModal"),
+      closeRankingModalBtn: document.getElementById("closeRankingModalBtn"),
+      rankingModalSubtitle: document.getElementById("rankingModalSubtitle"),
+      modalPbChip: document.getElementById("modalPbChip"),
+      rankingModeTabs: document.getElementById("rankingModeTabs"),
+      rankingModalList: document.getElementById("rankingModalList"),
+
       keybindsModal: document.getElementById("keybindsModal"),
       closeKeybindsBtn: document.getElementById("closeKeybindsBtn"),
       saveKeybindsBtn: document.getElementById("saveKeybindsBtn"),
       resetKeybindsBtn: document.getElementById("resetKeybindsBtn"),
       quickAttackMoveToggle: document.getElementById("quickAttackMoveToggle"),
+
+      toastBanner: document.getElementById("toastBanner"),
     };
 
-    this.dom.playerNameInput.value = this.playerName;
+    this.dom.summonerNameStepInput.value = this.playerName || "";
+  }
+
+  _applyChallengeBanners() {
+    if (!this.challenge) return;
+    const modeName = MODE_CONFIG[this.challenge.mode]?.shortName || this.challenge.mode;
+    const msg = `⚔ ¡${this.challenge.rival} te desafió en ${modeName} a superar ${this.challenge.score.toLocaleString("es-AR")} pts!`;
+    this.dom.coverChallengeBanner.textContent = msg;
+    this.dom.coverChallengeBanner.classList.remove("hidden");
+    this.dom.nameChallengeBanner.textContent = msg;
+    this.dom.nameChallengeBanner.classList.remove("hidden");
+  }
+
+  _syncPlayerHeader() {
+    if (this.playerName) {
+      this.dom.headerPlayerName.textContent = this.playerName;
+      this.dom.headerPlayerPill.classList.remove("hidden");
+    } else {
+      this.dom.headerPlayerPill.classList.add("hidden");
+    }
+  }
+
+  showScreen(name) {
+    if (name !== "arena" && this.isRunning) {
+      this.stopCurrentMode(false);
+    }
+    this.currentScreen = name;
+    this.dom.screenCover.classList.toggle("hidden", name !== "cover");
+    this.dom.screenName.classList.toggle("hidden", name !== "name");
+    this.dom.screenMenu.classList.toggle("hidden", name !== "menu");
+    this.dom.screenArena.classList.toggle("hidden", name !== "arena");
+
+    if (name === "name") {
+      this.dom.summonerNameStepInput.value = this.playerName || "";
+      setTimeout(() => this.dom.summonerNameStepInput.focus(), 20);
+    } else if (name === "arena") {
+      requestAnimationFrame(() => {
+        this._updateCanvasRect();
+        this._startIdleRender();
+      });
+    }
+  }
+
+  showToast(message) {
+    this.dom.toastBanner.textContent = message;
+    this.dom.toastBanner.classList.remove("hidden");
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      this.dom.toastBanner.classList.add("hidden");
+    }, 2600);
   }
 
   _updateCanvasRect() {
@@ -278,10 +434,6 @@ class ArenaApp {
       this.dom.patchBadge.textContent = "Sin conexión";
       this._renderChampionSelector();
     }
-
-    this._renderDifficultySelector();
-    this._updateCanvasRect();
-    await this.refreshLeaderboard();
   }
 
   _preloadImage(key, url) {
@@ -348,6 +500,8 @@ class ArenaApp {
 
   _renderDifficultySelector() {
     const cfg = MODE_CONFIG[this.currentModeId];
+    if (cfg.isPractice) return;
+
     this.dom.difficultyLabel.textContent = cfg.difficultyLabel;
     this.dom.difficultySelector.innerHTML = "";
     const activeDiff = this.difficultyByMode[this.currentModeId] || cfg.defaultDifficulty;
@@ -370,8 +524,9 @@ class ArenaApp {
 
   _renderBriefing() {
     const cfg = MODE_CONFIG[this.currentModeId];
+    this.dom.activeModeBadge.textContent = cfg.shortName;
     this.dom.briefingEyebrow.textContent = cfg.eyebrow;
-    this.dom.briefingTitle.textContent = cfg.name;
+    this.dom.briefingTitle.textContent = cfg.briefingTitle;
     this.dom.briefingDesc.textContent = cfg.desc;
     this.dom.briefingControls.innerHTML = cfg
       .controls(this.keybinds)
@@ -385,7 +540,17 @@ class ArenaApp {
       )
       .join("");
     this.dom.briefingTips.innerHTML = cfg.tips.map((t) => `<li>${t}</li>`).join("");
-    this.dom.leaderboardModeName.textContent = cfg.shortName;
+
+    if (!cfg.isPractice) {
+      this.dom.leaderboardModeName.textContent = cfg.shortName;
+    }
+
+    if (this.challenge && this.challenge.mode === this.currentModeId) {
+      this.dom.activeChallengePill.textContent = `⚔ Desafío de ${this.challenge.rival}: superar ${this.challenge.score.toLocaleString("es-AR")} pts`;
+      this.dom.activeChallengePill.classList.remove("hidden");
+    } else {
+      this.dom.activeChallengePill.classList.add("hidden");
+    }
   }
 
   _renderKeyHints() {
@@ -393,7 +558,7 @@ class ArenaApp {
     const chips = [];
     if (this.currentModeId === "kiting") {
       chips.push(`<span class="key-chip"><kbd>Clic der.</kbd>Mover</span>`);
-      chips.push(`<span class="key-chip"><kbd>${kb.attackMove.toUpperCase()}</kbd>Atacar</span>`);
+      chips.push(`<span class="key-chip"><kbd>${kb.attackMove.toUpperCase()}</kbd>Ataque</span>`);
     } else if (this.currentModeId === "dodge") {
       chips.push(`<span class="key-chip"><kbd>Clic der.</kbd>Esquivar</span>`);
     } else if (this.currentModeId === "smite") {
@@ -401,10 +566,40 @@ class ArenaApp {
       chips.push(`<span class="key-chip"><kbd>Clic izq.</kbd>Smite directo</span>`);
     } else if (this.currentModeId === "macro") {
       chips.push(`<span class="key-chip"><kbd>Clic der.</kbd>Mover</span>`);
-      chips.push(`<span class="key-chip"><kbd>${kb.attackMove.toUpperCase()}</kbd>Farmear</span>`);
-      chips.push(`<span class="key-chip"><kbd>1–4</kbd>Ping mapa</span>`);
+      chips.push(`<span class="key-chip"><kbd>${kb.attackMove.toUpperCase()}</kbd>Último golpe</span>`);
+      chips.push(`<span class="key-chip"><kbd>1–4</kbd>Alerta mapa</span>`);
+    } else if (this.currentModeId === "practice") {
+      chips.push(`<span class="key-chip"><kbd>Q/E/R</kbd>Habilidad</span>`);
+      chips.push(`<span class="key-chip"><kbd>${kb.smite.toUpperCase()} / F</kbd>Smite</span>`);
+      chips.push(`<span class="key-chip"><kbd>A / Clic</kbd>Acumular</span>`);
     }
     this.dom.toolbarKeyHints.innerHTML = chips.join("");
+  }
+
+  openMode(modeId) {
+    if (!MODE_CONFIG[modeId]) return;
+    if (this.isRunning) {
+      this.stopCurrentMode(false);
+    }
+    this.currentModeId = modeId;
+    const cfg = MODE_CONFIG[modeId];
+    const isPractice = Boolean(cfg.isPractice);
+
+    this.dom.competitiveConfigBar.classList.toggle("hidden", isPractice);
+    this.dom.practiceConfigBar.classList.toggle("hidden", !isPractice);
+    this.dom.leaderboardSidebar.classList.toggle("hidden", isPractice);
+    this.dom.arenaLayoutGrid.classList.toggle("full-width", isPractice);
+
+    this._renderDifficultySelector();
+    this._renderBriefing();
+    this._renderKeyHints();
+    this.dom.summaryOverlay.classList.add("hidden");
+    this.dom.briefingOverlay.classList.remove("hidden");
+
+    this.showScreen("arena");
+    if (!isPractice) {
+      this.refreshLeaderboard();
+    }
   }
 
   _bindEvents() {
@@ -416,22 +611,101 @@ class ArenaApp {
       ro.observe(this.canvas);
     }
 
-    this.dom.playerNameInput.addEventListener("input", (e) => {
-      this.playerName = e.target.value.trim() || "Invocador";
-      localStorage.setItem("lol_arena_player", this.playerName);
-    });
-    this.dom.playerNameInput.addEventListener("blur", () => {
-      this.refreshLeaderboard();
-    });
-
-    this.dom.modeTabs.addEventListener("click", (e) => {
-      const btn = e.target.closest(".mode-tab");
-      if (!btn) return;
-      const mode = btn.dataset.mode;
-      if (!mode || mode === this.currentModeId) return;
-      this.selectMode(mode);
+    // Navegación del flujo en 5 pasos
+    this.dom.brandHomeBtn.addEventListener("click", () => {
+      if (this.playerName) {
+        this.showScreen("menu");
+      } else {
+        this.showScreen("cover");
+      }
     });
 
+    this.dom.coverPlayBtn.addEventListener("click", () => {
+      soundEngine.unlock();
+      this.showScreen("name");
+    });
+
+    this.dom.coverRankingBtn.addEventListener("click", () => {
+      this.openRankingModal(this.challenge?.mode || "kiting");
+    });
+
+    this.dom.menuRankingBtn.addEventListener("click", () => {
+      this.openRankingModal(this.currentModeId === "practice" ? "kiting" : this.currentModeId);
+    });
+
+    this.dom.headerPlayerPill.addEventListener("click", () => {
+      this.showScreen("name");
+    });
+
+    this.dom.nameBackBtn.addEventListener("click", () => {
+      this.showScreen("cover");
+    });
+
+    this.dom.summonerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      soundEngine.unlock();
+      const entered = this.dom.summonerNameStepInput.value.trim().slice(0, 24) || "Invocador";
+      this.playerName = entered;
+      localStorage.setItem("lol_arena_player", entered);
+      this._syncPlayerHeader();
+
+      if (this.challenge && COMPETITIVE_MODES.includes(this.challenge.mode)) {
+        this.openMode(this.challenge.mode);
+      } else {
+        this.showScreen("menu");
+      }
+    });
+
+    // Selección de tarjeta en el Paso 3 (Menú de Modos)
+    this.dom.modeCardsGrid.addEventListener("click", (e) => {
+      const card = e.target.closest(".mode-card");
+      if (!card) return;
+      const mode = card.dataset.mode;
+      if (mode) {
+        soundEngine.unlock();
+        this.openMode(mode);
+      }
+    });
+
+    this.dom.backToMenuBtn.addEventListener("click", () => {
+      this.showScreen("menu");
+    });
+
+    // Controles en vivo del Modo de Prueba
+    this.dom.practiceObjectiveSelect.addEventListener("change", (e) => {
+      this.practiceConfig.objective = e.target.value;
+      if (this.isRunning && this.activeSession?.setConfig) {
+        this.activeSession.setConfig({ objective: e.target.value });
+      }
+    });
+    this.dom.practiceSmiteSelect.addEventListener("change", (e) => {
+      this.practiceConfig.smiteDamage = Number(e.target.value);
+      if (this.isRunning && this.activeSession?.setConfig) {
+        this.activeSession.setConfig({ smiteDamage: Number(e.target.value) });
+      }
+    });
+    this.dom.practiceChampSelect.addEventListener("change", (e) => {
+      this.practiceConfig.champion = e.target.value;
+      if (this.isRunning && this.activeSession?.setConfig) {
+        this.activeSession.setConfig({ champion: e.target.value });
+      }
+    });
+    this.dom.practiceDrainToggleBtn.addEventListener("click", () => {
+      this.practiceConfig.drainEnabled = !this.practiceConfig.drainEnabled;
+      this.dom.practiceDrainToggleBtn.textContent = this.practiceConfig.drainEnabled
+        ? "⏸ Pausar daño"
+        : "▶ Reanudar daño";
+      if (this.isRunning && this.activeSession?.setConfig) {
+        this.activeSession.setConfig({ drainEnabled: this.practiceConfig.drainEnabled });
+      }
+    });
+    this.dom.practiceResetBossBtn.addEventListener("click", () => {
+      if (this.isRunning && this.activeSession?.resetObjective) {
+        this.activeSession.resetObjective();
+      }
+    });
+
+    // Botones de sesión en Arena
     this.dom.startSessionBtn.addEventListener("click", () => {
       soundEngine.unlock();
       this.startCurrentMode();
@@ -440,8 +714,8 @@ class ArenaApp {
       soundEngine.unlock();
       this.startCurrentMode();
     });
-    this.dom.backToBriefingBtn.addEventListener("click", () => {
-      this.stopCurrentMode(false);
+    this.dom.summaryBackMenuBtn.addEventListener("click", () => {
+      this.showScreen("menu");
     });
     this.dom.restartBtn.addEventListener("click", () => {
       soundEngine.unlock();
@@ -451,6 +725,12 @@ class ArenaApp {
       this.stopCurrentMode(false);
     });
 
+    // Desafiar a un amigo (copiar link al portapapeles)
+    this.dom.challengeFriendBtn.addEventListener("click", () => {
+      this._copyChallengeLink();
+    });
+
+    // Pestañas del Ranking lateral
     document.querySelectorAll(".lb-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".lb-tab").forEach((b) => b.classList.remove("active"));
@@ -460,6 +740,17 @@ class ArenaApp {
       });
     });
 
+    // Modal de Ranking Global
+    this.dom.closeRankingModalBtn.addEventListener("click", () => {
+      this.dom.rankingModal.classList.add("hidden");
+    });
+    this.dom.rankingModeTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-rank-mode]");
+      if (!btn) return;
+      this.openRankingModal(btn.dataset.rankMode);
+    });
+
+    // Modal de Ajustes y Controles
     this.dom.openKeybindsBtn.addEventListener("click", () => {
       this._syncKeybindModalUi();
       this.dom.keybindsModal.classList.remove("hidden");
@@ -487,6 +778,7 @@ class ArenaApp {
       });
     });
 
+    // Eventos del Canvas
     this.canvas.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       return false;
@@ -546,7 +838,7 @@ class ArenaApp {
         return;
       }
 
-      if (document.activeElement && ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+      if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
         return;
       }
 
@@ -561,6 +853,62 @@ class ArenaApp {
     });
   }
 
+  async _copyChallengeLink() {
+    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+    const params = new URLSearchParams({
+      reto: "1",
+      modo: this.currentModeId,
+      rival: this.playerName || "Invocador",
+      puntaje: String(this.lastSessionScore),
+    });
+    const url = `${baseUrl}?${params.toString()}`;
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      this.showToast("Enlace de desafío copiado");
+    } catch {
+      this.showToast("Enlace de desafío copiado");
+    }
+  }
+
+  async openRankingModal(modeId) {
+    this.modalRankMode = COMPETITIVE_MODES.includes(modeId) ? modeId : "kiting";
+    const cfg = MODE_CONFIG[this.modalRankMode];
+    this.dom.rankingModalSubtitle.textContent = cfg.shortName;
+    this.dom.rankingModal.classList.remove("hidden");
+
+    this.dom.rankingModeTabs.querySelectorAll("[data-rank-mode]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.rankMode === this.modalRankMode);
+    });
+
+    this.dom.rankingModalList.innerHTML = `<div class="lb-empty">Cargando Ranking...</div>`;
+    try {
+      const playerQuery = encodeURIComponent(this.playerName || "Invocador");
+      const res = await fetch(`/api/leaderboard/${this.modalRankMode}?player_name=${playerQuery}`);
+      if (!res.ok) throw new Error("Error");
+      const data = await res.json();
+      const pb = data.personal_best;
+      this.dom.modalPbChip.textContent = pb
+        ? `Récord: ${Math.round(pb.score).toLocaleString("es-AR")}`
+        : "Récord: —";
+
+      this.dom.rankingModalList.innerHTML = this._buildRankingRowsHtml(data.top10 || [], true);
+    } catch {
+      this.dom.rankingModalList.innerHTML = `<div class="lb-empty">Sin conexión con el servidor.</div>`;
+    }
+  }
+
   _syncKeybindModalUi() {
     document.querySelectorAll(".key-capture-btn").forEach((btn) => {
       const bind = btn.dataset.bind;
@@ -571,22 +919,6 @@ class ArenaApp {
     this.dom.quickAttackMoveToggle.checked = Boolean(this.keybinds.quickAttackMove);
   }
 
-  selectMode(modeId) {
-    if (this.isRunning) {
-      this.stopCurrentMode(false);
-    }
-    this.currentModeId = modeId;
-    document.querySelectorAll(".mode-tab").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.mode === modeId);
-    });
-    this._renderDifficultySelector();
-    this._renderBriefing();
-    this._renderKeyHints();
-    this.dom.summaryOverlay.classList.add("hidden");
-    this.dom.briefingOverlay.classList.remove("hidden");
-    this.refreshLeaderboard();
-  }
-
   _buildModeContext() {
     const champ = this.getSelectedChampion();
     return {
@@ -594,6 +926,7 @@ class ArenaApp {
       width: this.canvas.width,
       height: this.canvas.height,
       difficulty: this.difficultyByMode[this.currentModeId],
+      practiceConfig: { ...this.practiceConfig },
       champion: champ,
       assets: this.assets,
       getImage: (key) => this.getImage(key),
@@ -673,11 +1006,30 @@ class ArenaApp {
 
     const cfg = MODE_CONFIG[this.currentModeId];
     const score = Math.max(0, Math.round(result.score || 0));
+    this.lastSessionScore = score;
+    const playerName = this.playerName || "Invocador";
 
     this.dom.summaryModeLabel.textContent = `${cfg.shortName.toUpperCase()} · ${String(result.difficultyLabel || this.difficultyByMode[this.currentModeId]).toUpperCase()}`;
     this.dom.summaryHeadline.textContent = result.headline || "Resumen de rendimiento";
+    this.dom.summaryPlayerName.textContent = playerName;
     this.dom.summaryGrade.textContent = result.grade || "A";
     this.dom.summaryScore.textContent = score.toLocaleString("es-AR");
+    this.dom.summaryRankingMode.textContent = cfg.shortName;
+
+    // Resultado contra el desafío si llegó por link de reto
+    if (this.challenge && this.challenge.mode === this.currentModeId) {
+      this.dom.summaryChallengeResult.classList.remove("hidden", "won", "lost");
+      if (score > this.challenge.score) {
+        this.dom.summaryChallengeResult.classList.add("won");
+        this.dom.summaryChallengeResult.textContent = `🏆 ¡Superaste el desafío de ${this.challenge.rival} (${this.challenge.score.toLocaleString("es-AR")} pts)!`;
+      } else {
+        const diff = this.challenge.score - score + 1;
+        this.dom.summaryChallengeResult.classList.add("lost");
+        this.dom.summaryChallengeResult.textContent = `Te faltaron ${diff.toLocaleString("es-AR")} pts para superar a ${this.challenge.rival}.`;
+      }
+    } else {
+      this.dom.summaryChallengeResult.classList.add("hidden");
+    }
 
     this.dom.summaryMetricsGrid.innerHTML = (result.displayMetrics || [])
       .map(
@@ -692,12 +1044,9 @@ class ArenaApp {
 
     this.dom.summaryPbValue.textContent = "...";
     this.dom.summaryPbDelta.textContent = "";
-    this.dom.summarySaveStatus.textContent = "Guardando puntaje en el Ranking...";
+    this.dom.summarySaveStatus.textContent = "Guardando puntaje...";
+    this.dom.summaryRankingList.innerHTML = `<div class="lb-empty">Actualizando Ranking...</div>`;
     this.dom.summaryOverlay.classList.remove("hidden");
-
-    const playerName = this.dom.playerNameInput.value.trim() || "Invocador";
-    this.playerName = playerName;
-    localStorage.setItem("lol_arena_player", playerName);
 
     try {
       const response = await fetch("/api/scores", {
@@ -723,7 +1072,7 @@ class ArenaApp {
         this.dom.summaryPbDelta.textContent =
           prev !== null
             ? `★ ¡NUEVO RÉCORD! (+${(score - prev).toLocaleString("es-AR")})`
-            : "★ ¡PRIMER RÉCORD REGISTRADO!";
+            : "★ ¡PRIMER RÉCORD!";
         soundEngine.playSessionEnd(true);
       } else {
         const diff = pb - score;
@@ -732,16 +1081,22 @@ class ArenaApp {
         soundEngine.playSessionEnd(false);
       }
 
-      this.dom.summarySaveStatus.textContent = `✓ Puntaje guardado en el Ranking (#${saved.id})`;
+      this.dom.summarySaveStatus.textContent = `✓ Guardado (#${saved.id})`;
       await this.refreshLeaderboard();
+      this.dom.summaryRankingList.innerHTML = this._buildRankingRowsHtml(
+        (this.latestLeaderboard?.top10 || []).slice(0, 6),
+        true
+      );
     } catch (err) {
       console.error("No se pudo guardar el puntaje:", err);
-      this.dom.summarySaveStatus.textContent = "⚠ No se pudo guardar el puntaje en el servidor.";
+      this.dom.summarySaveStatus.textContent = "⚠ Sin conexión al guardar";
+      this.dom.summaryRankingList.innerHTML = `<div class="lb-empty">No se pudo actualizar el Ranking.</div>`;
       soundEngine.playSessionEnd(false);
     }
   }
 
   async refreshLeaderboard() {
+    if (!COMPETITIVE_MODES.includes(this.currentModeId)) return;
     try {
       const playerQuery = encodeURIComponent(this.playerName || "Invocador");
       const res = await fetch(`/api/leaderboard/${this.currentModeId}?player_name=${playerQuery}`);
@@ -763,32 +1118,23 @@ class ArenaApp {
     return `${datePart} · ${timePart}`;
   }
 
-  _renderLeaderboard() {
-    const data = this.latestLeaderboard;
-    if (!data) return;
-
-    const pb = data.personal_best;
-    this.dom.sidebarPbChip.textContent = pb
-      ? `Récord: ${Math.round(pb.score).toLocaleString("es-AR")}`
-      : "Récord: —";
-
-    const rows = this.lbTab === "top10" ? data.top10 || [] : data.recent || [];
+  _buildRankingRowsHtml(rows, isTop) {
     if (!rows.length) {
-      this.dom.leaderboardList.innerHTML = `
+      return `
         <div class="lb-empty">
           Todavía no hay partidas en este modo.<br />¡Jugá la primera y marcá el Récord!
         </div>
       `;
-      return;
     }
-
-    this.dom.leaderboardList.innerHTML = rows
+    const meLower = (this.playerName || "").toLowerCase();
+    return rows
       .map((row, idx) => {
-        const rankLabel = this.lbTab === "top10" ? `#${idx + 1}` : "•";
-        const rankClass = this.lbTab === "top10" && idx === 0 ? "rank-1" : "";
+        const rankLabel = isTop ? `#${idx + 1}` : "•";
+        const rankClass = isTop && idx === 0 ? "rank-1" : "";
+        const meClass = meLower && String(row.player_name).toLowerCase() === meLower ? "is-me" : "";
         const dateStr = this._formatDate(row.created_at);
         return `
-          <div class="lb-row ${rankClass}">
+          <div class="lb-row ${rankClass} ${meClass}">
             <div class="lb-rank">${rankLabel}</div>
             <div>
               <div class="lb-player">${this._escapeHtml(row.player_name)}</div>
@@ -799,6 +1145,20 @@ class ArenaApp {
         `;
       })
       .join("");
+  }
+
+  _renderLeaderboard() {
+    const data = this.latestLeaderboard;
+    if (!data) return;
+
+    const pb = data.personal_best;
+    this.dom.sidebarPbChip.textContent = pb
+      ? `Récord: ${Math.round(pb.score).toLocaleString("es-AR")}`
+      : "Récord: —";
+
+    const isTop = this.lbTab === "top10";
+    const rows = isTop ? data.top10 || [] : data.recent || [];
+    this.dom.leaderboardList.innerHTML = this._buildRankingRowsHtml(rows, isTop);
   }
 
   _escapeHtml(str) {

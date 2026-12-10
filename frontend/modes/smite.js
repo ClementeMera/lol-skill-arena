@@ -13,7 +13,7 @@ import {
 
 const TIERS = {
   "600": {
-    label: "Fácil · 600 HP",
+    label: "600 · Base",
     threshold: 600,
     startHpMin: 2600,
     startHpMax: 3400,
@@ -23,27 +23,27 @@ const TIERS = {
     enemyReactMin: 360,
     enemyReactMax: 610,
   },
-  "900": {
-    label: "Normal · 900 HP",
-    threshold: 900,
-    startHpMin: 3400,
-    startHpMax: 4300,
-    dpsBase: 540,
-    burstMin: 280,
-    burstMax: 580,
-    enemyReactMin: 300,
-    enemyReactMax: 520,
+  "1000": {
+    label: "1000 · Mejorado",
+    threshold: 1000,
+    startHpMin: 3800,
+    startHpMax: 4800,
+    dpsBase: 560,
+    burstMin: 300,
+    burstMax: 620,
+    enemyReactMin: 295,
+    enemyReactMax: 510,
   },
-  "1200": {
-    label: "Difícil · 1200 HP",
-    threshold: 1200,
-    startHpMin: 4200,
-    startHpMax: 5400,
-    dpsBase: 670,
-    burstMin: 360,
-    burstMax: 740,
-    enemyReactMin: 245,
-    enemyReactMax: 455,
+  "1400": {
+    label: "1400 · Completo",
+    threshold: 1400,
+    startHpMin: 4800,
+    startHpMax: 6200,
+    dpsBase: 710,
+    burstMin: 400,
+    burstMax: 820,
+    enemyReactMin: 240,
+    enemyReactMax: 445,
   },
 };
 
@@ -64,7 +64,7 @@ export class SmiteMode {
     this.ctx = ctx;
     this.w = ctx.width;
     this.h = ctx.height;
-    this.tier = TIERS[ctx.difficulty] || TIERS["900"];
+    this.tier = TIERS[ctx.difficulty] || TIERS["1000"];
 
     this.round = 0;
     this.phase = "active"; // 'active' | 'intermission'

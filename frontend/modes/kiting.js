@@ -18,7 +18,7 @@ import {
 
 const DIFFICULTIES = {
   early: {
-    label: "Fácil · Early (1.15 VA)",
+    label: "Fácil (1.15 VA)",
     attackSpeed: 1.15,
     ad: 88,
     critChance: 0.2,
@@ -28,7 +28,7 @@ const DIFFICULTIES = {
     items: ["dorans_blade", "recurve_bow"],
   },
   mid: {
-    label: "Normal · Mid (1.75 VA)",
+    label: "Normal (1.75 VA)",
     attackSpeed: 1.75,
     ad: 148,
     critChance: 0.45,
@@ -38,7 +38,7 @@ const DIFFICULTIES = {
     items: ["berserkers", "recurve_bow", "kraken_slayer"],
   },
   late: {
-    label: "Difícil · Late (2.40 VA)",
+    label: "Difícil (2.40 VA)",
     attackSpeed: 2.4,
     ad: 235,
     critChance: 0.75,

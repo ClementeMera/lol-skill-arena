@@ -660,17 +660,19 @@ export function drawBottomHud(ctx, canvasW, canvasH, state) {
   const rightSectionW = (showSmite ? 58 : 0) + 114;
   const centerW = hudW - 86 - rightSectionW - 14;
 
+  const champLabel = state.championName || "Tirador";
   ctx.font = "700 11px 'Inter', sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillStyle = COLORS.goldBright;
-  ctx.fillText(state.championName || "Tirador", centerX, hudY + 17);
+  ctx.fillText(champLabel, centerX, hudY + 17);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#F5C249";
+  ctx.fillText(`● ${Math.round(state.gold ?? 0)}g`, centerX + centerW, hudY + 17);
 
   ctx.fillStyle = "#0AC8B9";
-  ctx.fillText(`VA ${Number(state.attackSpeed ?? 1.5).toFixed(2)}`, centerX + 74, hudY + 17);
-
-  ctx.fillStyle = "#F5C249";
-  ctx.fillText(`● ${Math.round(state.gold ?? 0)}g`, centerX + 144, hudY + 17);
+  ctx.fillText(`VA ${Number(state.attackSpeed ?? 1.5).toFixed(2)}`, centerX + centerW - 62, hudY + 17);
 
   // Segmented HP Bar (flat clean fill)
   const hpY = hudY + 30;

@@ -2,102 +2,53 @@
 
 Aplicación web de entrenamiento mecánico y de toma de decisiones para **League of Legends**, construida con **FastAPI + SQLite** en el backend y **HTML5 Canvas + JavaScript modular + Web Audio API** en el frontend con estética Hextech.
 
-## Características principales
+## Flujo de usuario
 
-### 1. Activos oficiales de Data Dragon (con caché en SQLite)
-- Obtiene automáticamente la última versión del parche desde `https://ddragon.leagueoflegends.com/api/versions.json` y la cachea en `data/arena.db`.
-- Carga retratos oficiales de campeones jugables (**Jinx, Ezreal, Kai'Sa, Vayne, Ashe**), enemigos de arena (**Darius, Zed, Lux, Blitzcrank, Thresh, Morgana, Ahri**), junglas para **Visión al mapa** (**Lee Sin, Kha'Zix, Vi, Kayn, Elise, Nidalee**), el hechizo **Castigo (Smite)** e ítems de referencia (**Botas de Berserker, Arco Recurvo, Filo Infinito, Verdugo de Krakens, Espada de Doran**).
+1. **Portada inicial:** Pantalla limpia con título **Arena de Entrenamiento LoL**, botón principal **JUGAR**, acceso rápido al **Ranking** y banner automático si el jugador entra desde un enlace de desafío (`?reto=1&modo=...&rival=...&puntaje=...`).
+2. **Nombre de Invocador:** Permite definir o editar tu Nombre de Invocador (guardado automáticamente en `localStorage`). Si venís de un enlace de desafío, te lleva directo al modo retado.
+3. **Menú Principal de Modos:** Grilla visual con ilustraciones vectoriales SVG Hextech integradas para los 5 modos: **Kittear**, **Dodgear**, **Smitear**, **Visión al mapa** y **Modo de Prueba**.
+4. **Partida:** Instrucciones 100% en español, controles claros y Canvas de 60+ FPS optimizado para CPU sin input lag.
+5. **Fin de Partida:** Resumen con Nombre de Invocador, **Puntaje**, **Récord**, tabla del **Ranking** actualizada en pantalla y botón **Desafiar a un amigo** para copiar un enlace directo al reto.
 
-### 2. Efectos de sonido sintetizados (Web Audio API)
-Sin dependencias externas ni archivos MP3 (`frontend/sound.js`), con control de volumen y silencio en la barra superior:
-- Clic táctil diferenciado para movimiento y ataque en movimiento.
-- Disparo de ataque básico e impacto seco (con acento en críticos).
-- Tono grave de advertencia al cancelar un básico antes de que salga el proyectil.
-- Trueno metálico al **Smitear** con fanfarria de confirmación al asegurar o tono de fallo al errar.
-- Alerta de peligro en dos tonos ascendentes para pings en el minimapa.
-- Tintineo metálico de moneda al asegurar el último golpe de un súbdito.
+## Modos de entrenamiento
 
-### 3. Cuatro modos de entrenamiento en HTML5 Canvas (60+ FPS `deltaTime`)
-1. **Kittear (`frontend/modes/kiting.js`)**
-   - Controles: `A` (ataque rápido) y `Clic derecho` (moverse / atacar a Darius).
-   - Dificultades: *Fácil · Early (1.15 VA)*, *Normal · Mid (1.75 VA)* y *Difícil · Late (2.40 VA)*.
-   - Barra visual de casteo (20% del ciclo de ataque) sobre el campeón para cancelar la animación con fluidez.
-   - Métricas: DPS efectivo (%), autos acertados, autos cancelados, tiempo muerto, Fallos y daño total.
-2. **Dodgear (`frontend/modes/dodge.js`)**
-   - Controles: `Clic derecho` para moverse y esquivar en el río.
-   - Dificultades: *Fácil*, *Normal* y *Retador*.
-   - Tiros de habilidad telegrafiados con áreas de impacto realistas: disparos de Ezreal, ganchos de Blitzcrank/Thresh, rayo retardado de Lux y abanicos.
-   - Métricas: tiempo vivo, tiros esquivados, reacción promedio (`ms`), mejor Combo y Fallos.
-3. **Smitear (`frontend/modes/smite.js`)**
-   - Controles: `D` / `F` o `Clic izquierdo` directo sobre el objetivo.
-   - 5 rondas consecutivas frente a **Barón Nashor** y **Dragón Anciano** con barra gigante superior, umbrales *Fácil · 600 HP*, *Normal · 900 HP* y *Difícil · 1200 HP*, daño irregular, ráfagas repentinas y jungla rival intentando robar.
-   - Métricas: porcentaje de objetivos asegurados, HP restante al smitear y reacción tras entrar en rango letal (`ms`).
-4. **Visión al mapa (`frontend/modes/macro.js`)**
-   - Controles: `A` / `Clic derecho` para farmear y `1–4` / `Clic izquierdo` en el minimapa.
-   - Dificultades: *Fácil (Oro)*, *Difícil (Diamante)* y *Retador*.
-   - Entrenamiento simultáneo: último golpe a oleadas de súbditos en el centro mientras un minimapa táctico inferior derecho muestra durante `1.5s` al jungla rival en una de 4 zonas (*Río Top*, *Arbusto Mid*, *Río Bot*, *Jungla propia*).
-   - Métricas: precisión de CS, ganks detectados y tiempo de reacción en el minimapa (`ms`).
+1. **Kittear (`frontend/modes/kiting.js`) — Arena de Kitteo**
+   - Controles: **Ataque con movimiento (`A`)** y **Clic derecho**.
+   - Dificultades: *Fácil (1.15 VA)*, *Normal (1.75 VA)* y *Difícil (2.40 VA)*.
+   - Barra visual de animación de ataque (20% del ciclo) para practicar cancelar la animación sin perder DPS.
+2. **Dodgear (`frontend/modes/dodge.js`) — Esquiva de Skillshots**
+   - Controles: **Clic derecho** fluido en el río del carril central.
+   - Escalado progresivo segundo a segundo durante los 60 segundos: a partir de los 30–40 segundos aumentan la velocidad, la densidad y los patrones cruzados.
+3. **Smitear (`frontend/modes/smite.js`) — Duelo de Smite**
+   - Controles: `D` / `F` o clic izquierdo directo sobre el objetivo.
+   - 5 rondas frente a **Barón Nashor** y **Dragón Anciano** con los niveles reales actuales de LoL: **600 (Base)**, **1000 (Mejorado)** y **1400 (Completo)**.
+4. **Visión al mapa (`frontend/modes/macro.js`) — Farmeo y Visión al Mapa**
+   - Controles: **Ataque con movimiento (`A`)**, **Clic derecho** y `1–4` / clic izquierdo en el minimapa para lanzar la **Alerta de peligro**.
+   - Farmeo de súbditos en simultáneo a la detección del jungla enemigo (`1.5s`) en *Río Top*, *Arbusto Mid*, *Río Bot* y *Jungla propia*.
+5. **Modo de Prueba (`frontend/modes/practice.js`) — Práctica de Combos + Smite**
+   - Práctica libre sin derrota con cambio en vivo de objetivo (**Barón Nashor**, **Dragón Anciano**, **Heraldo**), nivel de Smite (**600 / 1000 / 1400**) y campeón de ejecución:
+     * **Nunu y Willump — Q (Voracidad):** 1200 de daño verdadero fijo + Smite.
+     * **Kalista — E (Desgarrar):** acumula lanzas y ejecuta todo el daño acumulado + Smite.
+     * **Xayah — E (Invocadora de Cuchillas):** deja plumas detrás del objetivo y las llama para daño explosivo + Smite.
+     * **Lee Sin — Q2 (Golpe Resonante):** escala según la vida faltante del objetivo + Smite.
+     * **Cho'Gath — R (Festín):** 1350 de daño verdadero fijo + Smite.
+   - Muestra en vivo el daño de la habilidad, el daño de Smite y el umbral total combinado en la barra de vida.
 
-### 4. Controles, HUD en pantalla y rendimiento
-- Cursor nativo del sistema (`default` / `crosshair`) con 0 ms de lag y coordenadas del mouse mapeadas con `getBoundingClientRect()` cacheado en `resize`/`scroll`.
-- Renderizado 2D optimizado para CPU: sin `shadowBlur`, sin `backdrop-filter`, piso cacheado en Canvas offscreen y colores planos limpios.
-- Feedback visual instantáneo en el Canvas: textos flotantes breves (`Hit`, `+100`, `Combo x5`, `Fallo`) y destello rojo sutil en los bordes al recibir daño o fallar.
-- Menú contextual bloqueado sobre el Canvas para que el clic derecho funcione exactamente como en League of Legends.
-- Modal de **Ajustes y Controles** para reasignar teclas y activar/desactivar el ataque en movimiento instantáneo.
-- Guardado automático de **Puntaje** en SQLite (`data/arena.db`), comparación contra tu **Récord** y **Ranking** Top 10 + historial reciente por modo.
-
----
-
-## Estructura del proyecto
-
-```text
-lol-skill-arena/
-├── main.py                  # Servidor FastAPI + API + archivos estáticos
-├── requirements.txt
-├── .gitignore
-├── README.md
-├── src/
-│   ├── __init__.py
-│   └── database.py          # Persistencia SQLite (caché Data Dragon y puntajes)
-├── data/
-│   └── arena.db             # Generado automáticamente (excluido en .gitignore)
-└── frontend/
-    ├── index.html           # Interfaz Hextech, selección de modos y modales
-    ├── style.css            # Estilos Hextech (#091428, #C89B3C)
-    ├── sound.js             # Sintetizador de audio con Web Audio API
-    ├── hud.js               # HUD en pantalla, indicadores en suelo, partículas y destello de borde
-    ├── app.js               # Controlador principal, carga de activos y bucle FPS
-    └── modes/
-        ├── kiting.js        # Modo Kittear
-        ├── dodge.js         # Modo Dodgear
-        ├── smite.js         # Modo Smitear
-        └── macro.js         # Modo Visión al mapa
-```
-
----
-
-## Instalación y ejecución local
+## Ejecución local
 
 ```bash
 cd lol-skill-arena
 python -m venv .venv
-# En Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
-# Iniciar servidor local
 python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
-
-Luego abrí en tu navegador: **http://127.0.0.1:8000**
-
----
 
 ## Endpoints de la API
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
 | `GET` | `/api/health` | Comprobación de estado del servidor |
-| `GET` | `/api/assets` | Versión actual de Data Dragon (cacheada en SQLite) y URLs oficiales de campeones, hechizos e ítems |
-| `POST` | `/api/scores` | Guarda una partida (`player_name`, `mode`, `difficulty`, `score`, `metrics_json`, `created_at`) y devuelve comparación con el Récord |
-| `GET` | `/api/leaderboard/{mode}` | Devuelve el Ranking Top 10, historial reciente y Récord opcional (`?player_name=...`) para `kiting`, `dodge`, `smite` o `macro` |
+| `GET` | `/api/assets` | Versión actual de Data Dragon (cacheada en SQLite) y URLs oficiales de campeones, Smite e ítems |
+| `POST` | `/api/scores` | Guarda una partida (`player_name`, `mode`, `difficulty`, `score`, `metrics_json`, `created_at`) y devuelve el Récord |
+| `GET` | `/api/leaderboard/{mode}` | Devuelve el Ranking Top 10, historial reciente y Récord (`?player_name=...`) |
