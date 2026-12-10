@@ -15,19 +15,19 @@ import {
 
 const DIFFICULTIES = {
   oro: {
-    label: "Oro",
+    label: "Fácil (Oro)",
     gankMinInterval: 5.5,
     gankMaxInterval: 7.4,
     allyDpsMult: 0.9,
   },
   diamante: {
-    label: "Diamante",
+    label: "Difícil (Diamante)",
     gankMinInterval: 4.1,
     gankMaxInterval: 5.8,
     allyDpsMult: 1.08,
   },
   challenger: {
-    label: "Challenger",
+    label: "Retador",
     gankMinInterval: 3.0,
     gankMaxInterval: 4.5,
     allyDpsMult: 1.25,
@@ -64,10 +64,10 @@ export class MacroMode {
     };
 
     this.zones = [
-      { key: "1", name: "Top River", rx: 0.28, ry: 0.26 },
-      { key: "2", name: "Mid Bush", rx: 0.48, ry: 0.5 },
-      { key: "3", name: "Bot River", rx: 0.72, ry: 0.74 },
-      { key: "4", name: "Jungla Propia", rx: 0.27, ry: 0.74 },
+      { key: "1", name: "Río Top", rx: 0.28, ry: 0.26 },
+      { key: "2", name: "Arbusto Mid", rx: 0.48, ry: 0.5 },
+      { key: "3", name: "Río Bot", rx: 0.72, ry: 0.74 },
+      { key: "4", name: "Jungla propia", rx: 0.27, ry: 0.74 },
     ];
 
     this.player = {
@@ -248,16 +248,18 @@ export class MacroMode {
         this.ctx.effects.addFloatingText(
           pos.x,
           pos.y - 22,
-          `¡VISTO! ${reactionMs}ms`,
+          `Hit · +100 (${reactionMs}ms)`,
           {
             color: "#2EE59D",
-            size: 14,
+            size: 13,
             duration: 1.0,
           }
         );
+        this.ctx.effects.addComboCallout(pos.x, pos.y - 42, this.streak);
         this.activeGank = null;
       } else {
-        this.ctx.effects.addFloatingText(pos.x, pos.y - 18, "ZONA INCORRECTA", {
+        this.ctx.effects.triggerEdgeFlash(0.45);
+        this.ctx.effects.addFloatingText(pos.x, pos.y - 18, "Fallo · Zona incorrecta", {
           color: "#F39C12",
           size: 12,
           duration: 0.75,
@@ -412,11 +414,12 @@ export class MacroMode {
             speedMin: 40,
             speedMax: 150,
           });
-          this.ctx.effects.addFloatingText(target.x, target.y - 24, `+${target.gold}g`, {
+          this.ctx.effects.addFloatingText(target.x, target.y - 24, `Hit · +${target.gold}g`, {
             color: "#F5C249",
-            size: 17,
+            size: 16,
             duration: 0.95,
           });
+          this.ctx.effects.addComboCallout(this.player.x, this.player.y - 48, this.streak);
         } else {
           this.ctx.sound.playAutoHit(false);
           this.ctx.effects.addFloatingText(target.x, target.y - 20, `-${p.damage}`, {
@@ -446,8 +449,9 @@ export class MacroMode {
           m.alive = false;
           this.csMissed += 1;
           this.streak = 0;
-          this.ctx.effects.addFloatingText(m.x, m.y - 18, "CS PERDIDO", {
-            color: "#8B93A1",
+          this.ctx.effects.triggerEdgeFlash(0.32);
+          this.ctx.effects.addFloatingText(m.x, m.y - 18, "Fallo · CS perdido", {
+            color: "#FF7B85",
             size: 11,
             duration: 0.75,
           });
@@ -466,7 +470,8 @@ export class MacroMode {
         const pos = this._getZoneCanvasPos(this.zones[this.activeGank.zoneIndex]);
         this.ganksMissed += 1;
         this.streak = 0;
-        this.ctx.effects.addFloatingText(pos.x, pos.y - 18, "¡NO VISTO!", {
+        this.ctx.effects.triggerEdgeFlash(0.75);
+        this.ctx.effects.addFloatingText(pos.x, pos.y - 18, "Fallo · ¡No visto!", {
           color: "#FF4655",
           size: 13,
           duration: 0.9,
@@ -526,7 +531,7 @@ export class MacroMode {
       score,
       grade,
       difficultyLabel: this.cfg.label,
-      headline: "Entrenamiento Macro Completado",
+      headline: "Entrenamiento de Visión al mapa completado",
       metrics: {
         cs_perfect_pct: Number(csPct.toFixed(1)),
         cs_secured: this.csSecured,
@@ -538,12 +543,12 @@ export class MacroMode {
         gold_earned: this.gold,
       },
       displayMetrics: [
-        { label: "CS Perfecto", value: `${csPct.toFixed(1)}% (${this.csSecured}/${totalCs})` },
-        { label: "Gankeos Detectados", value: `${gankPct.toFixed(1)}% (${this.ganksDetected}/${totalGanks})` },
-        { label: "Reacción Minimapa", value: avgMapMs ? `${avgMapMs} ms` : "—" },
-        { label: "Oro Total", value: `${this.gold}g` },
+        { label: "Precisión de CS", value: `${csPct.toFixed(1)}% (${this.csSecured}/${totalCs})` },
+        { label: "Ganks detectados", value: `${gankPct.toFixed(1)}% (${this.ganksDetected}/${totalGanks})` },
+        { label: "Reacción mapa", value: avgMapMs ? `${avgMapMs} ms` : "—" },
+        { label: "Oro total", value: `${this.gold}g` },
         { label: "Oleadas", value: String(this.waveNumber) },
-        { label: "CS Perdidos", value: String(this.csMissed) },
+        { label: "Fallos (CS)", value: String(this.csMissed) },
       ],
     });
   }
@@ -759,8 +764,8 @@ export class MacroMode {
       this.w,
       [
         { label: "Tiempo", value: `${this.timeLeft.toFixed(1)}s`, color: COLORS.goldBright },
-        { label: "CS", value: `${this.csSecured} (${csPct})`, color: "#F5C249" },
-        { label: "Gankeos", value: `${this.ganksDetected}/${totalGanks} (${gankPct})`, color: COLORS.cyan },
+        { label: "Súbditos", value: `${this.csSecured} (${csPct})`, color: "#F5C249" },
+        { label: "Ganks", value: `${this.ganksDetected}/${totalGanks} (${gankPct})`, color: COLORS.cyan },
       ],
       [
         { label: "Zonas", value: "1 Top · 2 Mid · 3 Bot · 4 JG", color: COLORS.goldBright },
@@ -785,5 +790,7 @@ export class MacroMode {
         this.ctx.getImage(`item:${k}`)
       ),
     });
+
+    this.ctx.effects.drawEdgeFlash(ctx, this.w, this.h);
   }
 }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LoL Skill Arena — Entrenamiento Mecánico & Macro</title>
+  <title>Arena de Entrenamiento LoL — Entrenamiento Mecánico y de Macro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -15,62 +15,81 @@
 <body>
   <header class="topbar glass-panel">
     <div class="brand">
-      <div class="brand-emblem">
+      <div class="brand-emblem" aria-hidden="true">
         <span class="emblem-diamond"></span>
       </div>
       <div>
-        <h1 class="brand-title">LOL SKILL ARENA</h1>
+        <h1 class="brand-title">Arena de Entrenamiento LoL</h1>
         <div class="brand-sub">
-          <span>Entrenamiento Mecánico &amp; Macro</span>
+          <span>Entrenamiento mecánico y de toma de decisiones</span>
           <span id="patchBadge" class="patch-badge">Parche ...</span>
         </div>
       </div>
     </div>
 
     <div class="topbar-controls">
-      <label class="player-field" title="Nombre de Invocador para el ranking">
+      <label class="player-field" title="Nombre de Invocador para el Ranking">
         <span class="field-label">Invocador</span>
         <input id="playerNameInput" type="text" maxlength="24" placeholder="Invocador" />
       </label>
 
-      <div class="audio-control" title="Volumen de efectos sintetizados">
-        <button id="muteBtn" class="icon-btn" type="button" aria-label="Silenciar audio">
+      <div class="audio-control" title="Volumen de efectos de sonido">
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="Silenciar sonido">
           <span id="muteIcon">🔊</span>
         </button>
-        <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.65" />
+        <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.65" aria-label="Nivel de volumen" />
       </div>
 
       <button id="openKeybindsBtn" class="hex-btn hex-btn-secondary" type="button">
-        ⌨ Teclas
+        ⚙ Ajustes
       </button>
     </div>
   </header>
 
   <main class="workspace">
-    <!-- Mode Selector + Champion & Difficulty Bar -->
+    <!-- Selector de modos + Campeón y Dificultad -->
     <section class="control-strip glass-panel">
       <nav class="mode-tabs" id="modeTabs" aria-label="Modos de entrenamiento">
         <button class="mode-tab active" data-mode="kiting" type="button">
-          <span class="mode-tag">ADC</span>
-          <span class="mode-name">Kiting &amp; Orb-Walk</span>
+          <div class="mode-tab-head">
+            <span class="mode-tag">ADC</span>
+            <span class="mode-keys-mini"><kbd>A</kbd><kbd>Clic der.</kbd></span>
+          </div>
+          <span class="mode-name">Kittear</span>
+          <span class="mode-oneliner">Pegá y movete sin perder DPS mientras escapás de Darius.</span>
         </button>
+
         <button class="mode-tab" data-mode="dodge" type="button">
-          <span class="mode-tag">REACCIÓN</span>
-          <span class="mode-name">Skillshot Dodge</span>
+          <div class="mode-tab-head">
+            <span class="mode-tag">REACCIÓN</span>
+            <span class="mode-keys-mini"><kbd>Clic der.</kbd></span>
+          </div>
+          <span class="mode-name">Dodgear</span>
+          <span class="mode-oneliner">Esquivá tiros de habilidad en el río con movimiento preciso.</span>
         </button>
+
         <button class="mode-tab" data-mode="smite" type="button">
-          <span class="mode-tag">JUNGLA</span>
-          <span class="mode-name">Smite Fight</span>
+          <div class="mode-tab-head">
+            <span class="mode-tag">JUNGLA</span>
+            <span class="mode-keys-mini"><kbd>D</kbd><kbd>F</kbd></span>
+          </div>
+          <span class="mode-name">Smitear</span>
+          <span class="mode-oneliner">Asegurá Barón y Dragón bajo ráfagas antes que el jungla rival.</span>
         </button>
+
         <button class="mode-tab" data-mode="macro" type="button">
-          <span class="mode-tag">MACRO</span>
-          <span class="mode-name">Last-Hit + Mapa</span>
+          <div class="mode-tab-head">
+            <span class="mode-tag">MACRO</span>
+            <span class="mode-keys-mini"><kbd>A</kbd><kbd>Clic der.</kbd><kbd>1–4</kbd></span>
+          </div>
+          <span class="mode-name">Visión al mapa</span>
+          <span class="mode-oneliner">Farmeá la oleada y pingeá al jungla rival en el minimapa.</span>
         </button>
       </nav>
 
       <div class="config-row">
         <div class="config-group">
-          <span class="config-label">Campeón Jugable</span>
+          <span class="config-label">Campeón</span>
           <div class="champion-selector" id="championSelector"></div>
         </div>
 
@@ -81,13 +100,13 @@
       </div>
     </section>
 
-    <!-- Main Arena Grid: Canvas + Leaderboard Sidebar -->
+    <!-- Arena principal: Canvas + Ranking lateral -->
     <section class="arena-layout">
       <div class="canvas-panel glass-panel">
         <div class="canvas-toolbar">
           <div class="toolbar-left">
             <span class="status-dot" id="sessionStatusDot"></span>
-            <span id="sessionStatusText">Listo para iniciar</span>
+            <span id="sessionStatusText">Listo para jugar</span>
           </div>
           <div class="toolbar-right">
             <div class="key-hints" id="toolbarKeyHints"></div>
@@ -103,40 +122,46 @@
         <div class="canvas-wrapper" id="canvasWrapper">
           <canvas id="arenaCanvas" width="1120" height="660"></canvas>
 
-          <!-- Briefing / Start Overlay -->
+          <!-- Pantalla de inicio / presentación del modo -->
           <div id="briefingOverlay" class="canvas-overlay">
             <div class="overlay-card">
               <div class="overlay-eyebrow" id="briefingEyebrow">MODO DE ENTRENAMIENTO</div>
-              <h2 class="overlay-title" id="briefingTitle">Kiting &amp; Orb-Walking Arena</h2>
+              <h2 class="overlay-title" id="briefingTitle">Kittear</h2>
               <p class="overlay-desc" id="briefingDesc"></p>
+
+              <div class="briefing-controls-box">
+                <span class="briefing-controls-label">Controles</span>
+                <div class="briefing-controls-list" id="briefingControls"></div>
+              </div>
+
               <ul class="overlay-tips" id="briefingTips"></ul>
 
               <div class="overlay-actions">
                 <button id="startSessionBtn" class="hex-btn hex-btn-primary" type="button">
-                  INICIAR ENTRENAMIENTO
+                  JUGAR
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- End-of-Session Summary Overlay -->
+          <!-- Resumen al finalizar la partida -->
           <div id="summaryOverlay" class="canvas-overlay hidden">
             <div class="overlay-card summary-card">
               <div class="summary-header">
                 <div>
-                  <div class="overlay-eyebrow" id="summaryModeLabel">SESIÓN COMPLETADA</div>
-                  <h2 class="overlay-title" id="summaryHeadline">Resumen de Rendimiento</h2>
+                  <div class="overlay-eyebrow" id="summaryModeLabel">PARTIDA FINALIZADA</div>
+                  <h2 class="overlay-title" id="summaryHeadline">Resumen de rendimiento</h2>
                 </div>
                 <div class="grade-badge" id="summaryGrade">S</div>
               </div>
 
               <div class="summary-score-row">
                 <div class="score-main">
-                  <span class="score-label">PUNTUACIÓN</span>
+                  <span class="score-label">PUNTAJE</span>
                   <span class="score-value" id="summaryScore">0</span>
                 </div>
                 <div class="pb-box" id="summaryPbBox">
-                  <span class="pb-label">RÉCORD PERSONAL</span>
+                  <span class="pb-label">RÉCORD</span>
                   <span class="pb-value" id="summaryPbValue">—</span>
                   <span class="pb-delta" id="summaryPbDelta"></span>
                 </div>
@@ -144,14 +169,14 @@
 
               <div class="metrics-grid" id="summaryMetricsGrid"></div>
 
-              <div class="save-status" id="summarySaveStatus">Guardando resultado en SQLite...</div>
+              <div class="save-status" id="summarySaveStatus">Guardando puntaje...</div>
 
               <div class="overlay-actions">
                 <button id="playAgainBtn" class="hex-btn hex-btn-primary" type="button">
                   JUGAR DE NUEVO
                 </button>
                 <button id="backToBriefingBtn" class="hex-btn hex-btn-secondary" type="button">
-                  CAMBIAR AJUSTES
+                  AJUSTES DEL MODO
                 </button>
               </div>
             </div>
@@ -159,15 +184,15 @@
         </div>
       </div>
 
-      <!-- Leaderboard & Recent History Sidebar -->
+      <!-- Panel lateral de Ranking e Historial -->
       <aside class="leaderboard-panel glass-panel">
         <div class="panel-header">
           <div>
-            <h3 class="panel-title">Clasificación</h3>
-            <p class="panel-subtitle" id="leaderboardModeName">Kiting &amp; Orb-Walk</p>
+            <h3 class="panel-title">Ranking</h3>
+            <p class="panel-subtitle" id="leaderboardModeName">Kittear</p>
           </div>
-          <div class="pb-chip" id="sidebarPbChip" title="Tu récord personal en este modo">
-            PB: —
+          <div class="pb-chip" id="sidebarPbChip" title="Tu récord en este modo">
+            Récord: —
           </div>
         </div>
 
@@ -177,36 +202,42 @@
         </div>
 
         <div class="lb-list" id="leaderboardList">
-          <div class="lb-empty">Cargando clasificación...</div>
+          <div class="lb-empty">Cargando Ranking...</div>
         </div>
       </aside>
     </section>
   </main>
 
-  <!-- Keybind Settings Modal -->
+  <footer class="site-footer">
+    <span><strong>Arena de Entrenamiento LoL</strong> · Entrenamiento mecánico y de toma de decisiones</span>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <span>Activos oficiales de Data Dragon · Proyecto independiente no afiliado a Riot Games</span>
+  </footer>
+
+  <!-- Modal de Ajustes y Controles -->
   <div id="keybindsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="keybindsTitle">
     <div class="modal-card glass-panel">
       <div class="modal-header">
-        <h3 id="keybindsTitle">Configuración de Teclas</h3>
-        <button id="closeKeybindsBtn" class="icon-btn" type="button" aria-label="Cerrar">✕</button>
+        <h3 id="keybindsTitle">Ajustes y Controles</h3>
+        <button id="closeKeybindsBtn" class="icon-btn" type="button" aria-label="Cerrar ajustes">✕</button>
       </div>
       <p class="modal-note">
-        Haz clic en cualquier botón y presiona la nueva tecla. El clic derecho dentro de la arena siempre mueve al campeón (menú contextual bloqueado).
+        Hacé clic en un botón y presioná la nueva tecla. El clic derecho dentro de la arena siempre mueve al campeón.
       </p>
 
       <div class="keybind-rows">
         <div class="keybind-row">
           <div>
-            <strong>Attack Move</strong>
-            <small>Attack Move Click instantáneo hacia el objetivo</small>
+            <strong>Ataque en movimiento</strong>
+            <small>Disparo rápido hacia el objetivo en Kittear y Visión al mapa</small>
           </div>
           <button class="key-capture-btn" data-bind="attackMove" type="button">A</button>
         </div>
 
         <div class="keybind-row">
           <div>
-            <strong>Aplastar (Smite)</strong>
-            <small>Daño verdadero en Smite Fight Simulator</small>
+            <strong>Smitear (Castigo)</strong>
+            <small>También podés usar D o F en el modo Smitear</small>
           </div>
           <button class="key-capture-btn" data-bind="smite" type="button">D</button>
         </div>
@@ -214,15 +245,15 @@
         <label class="keybind-toggle">
           <input id="quickAttackMoveToggle" type="checkbox" checked />
           <span>
-            <strong>Attack Move Click instantáneo (sin segundo clic)</strong>
-            <small>Recomendado: dispara inmediatamente al presionar la tecla</small>
+            <strong>Ataque en movimiento instantáneo (sin segundo clic)</strong>
+            <small>Recomendado: ataca al instante apenas presionás la tecla</small>
           </span>
         </label>
       </div>
 
       <div class="modal-footer">
         <button id="resetKeybindsBtn" class="hex-btn hex-btn-secondary" type="button">Restablecer</button>
-        <button id="saveKeybindsBtn" class="hex-btn hex-btn-primary" type="button">Listo</button>
+        <button id="saveKeybindsBtn" class="hex-btn hex-btn-primary" type="button">Guardar</button>
       </div>
     </div>
   </div>

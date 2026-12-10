@@ -1,4 +1,4 @@
-"""SQLite persistence layer for LoL Skill Arena."""
+"""Capa de persistencia SQLite para Arena de Entrenamiento LoL."""
 
 from __future__ import annotations
 

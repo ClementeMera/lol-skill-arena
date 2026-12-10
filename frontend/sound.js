@@ -1,6 +1,6 @@
 /**
- * Web Audio API synthesizer for LoL Skill Arena.
- * Zero external audio files — all SFX are generated procedurally.
+ * Sintetizador de audio con Web Audio API — Arena de Entrenamiento LoL.
+ * Sin archivos externos: todos los efectos se generan en tiempo real.
  */
 
 const STORAGE_KEY_VOLUME = "lol_arena_volume";

@@ -73,6 +73,7 @@ export class EffectsManager {
     this.particles = [];
     this.pings = [];
     this.lightningBolts = [];
+    this.edgeFlash = 0;
   }
 
   clear() {
@@ -81,6 +82,22 @@ export class EffectsManager {
     this.particles = [];
     this.pings = [];
     this.lightningBolts = [];
+    this.edgeFlash = 0;
+  }
+
+  triggerEdgeFlash(intensity = 0.65) {
+    this.edgeFlash = Math.min(1, Math.max(this.edgeFlash, intensity));
+  }
+
+  addComboCallout(x, y, combo) {
+    if (combo >= 3 && (combo === 3 || combo % 5 === 0)) {
+      this.addFloatingText(x, y, `Combo x${combo}`, {
+        color: COLORS.cyan,
+        size: 16,
+        vy: -68,
+        duration: 0.95,
+      });
+    }
   }
 
   addGroundClick(x, y, type = "move") {
@@ -210,6 +227,29 @@ export class EffectsManager {
       b.age += dt;
       return b.age < b.duration;
     });
+
+    if (this.edgeFlash > 0) {
+      this.edgeFlash = Math.max(0, this.edgeFlash - dt * 2.8);
+    }
+  }
+
+  /** Destello rojo sutil en los bordes del Canvas al recibir daño o fallar */
+  drawEdgeFlash(ctx, w, h) {
+    if (this.edgeFlash <= 0.01) return;
+    const a = this.edgeFlash;
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 58, 74, ${(a * 0.48).toFixed(3)})`;
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, w - 10, h - 10);
+
+    ctx.strokeStyle = `rgba(255, 58, 74, ${(a * 0.22).toFixed(3)})`;
+    ctx.lineWidth = 22;
+    ctx.strokeRect(11, 11, w - 22, h - 22);
+
+    ctx.strokeStyle = `rgba(255, 58, 74, ${(a * 0.1).toFixed(3)})`;
+    ctx.lineWidth = 36;
+    ctx.strokeRect(18, 18, w - 36, h - 36);
+    ctx.restore();
   }
 
   drawGround(ctx) {
@@ -624,10 +664,10 @@ export function drawBottomHud(ctx, canvasW, canvasH, state) {
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillStyle = COLORS.goldBright;
-  ctx.fillText(state.championName || "ADC", centerX, hudY + 17);
+  ctx.fillText(state.championName || "Tirador", centerX, hudY + 17);
 
   ctx.fillStyle = "#0AC8B9";
-  ctx.fillText(`AS ${Number(state.attackSpeed ?? 1.5).toFixed(2)}`, centerX + 74, hudY + 17);
+  ctx.fillText(`VA ${Number(state.attackSpeed ?? 1.5).toFixed(2)}`, centerX + 74, hudY + 17);
 
   ctx.fillStyle = "#F5C249";
   ctx.fillText(`● ${Math.round(state.gold ?? 0)}g`, centerX + 144, hudY + 17);
@@ -726,7 +766,7 @@ export function drawBottomHud(ctx, canvasW, canvasH, state) {
   ctx.font = "800 11px 'Inter', sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(`RACHA ×${state.streak ?? 0}`, nextX + 47, hudY + 58);
+  ctx.fillText(`COMBO ×${state.streak ?? 0}`, nextX + 47, hudY + 58);
 
   ctx.restore();
 }

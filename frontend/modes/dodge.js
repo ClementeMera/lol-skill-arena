@@ -14,21 +14,21 @@ import {
 
 const DIFFICULTIES = {
   normal: {
-    label: "Normal",
+    label: "Fácil",
     spawnBase: 1.32,
     spawnMin: 0.62,
     speedMult: 0.9,
     fanCount: 3,
   },
   soloq: {
-    label: "Ranked SoloQ",
+    label: "Normal",
     spawnBase: 1.04,
     spawnMin: 0.46,
     speedMult: 1.05,
     fanCount: 4,
   },
   challenger: {
-    label: "Challenger",
+    label: "Retador",
     spawnBase: 0.82,
     spawnMin: 0.35,
     speedMult: 1.22,
@@ -229,12 +229,13 @@ export class DodgeMode {
     this.screenShake = 8;
 
     this.ctx.sound.playDamageTaken();
+    this.ctx.effects.triggerEdgeFlash(0.9);
     this.ctx.effects.addParticles(this.player.x, this.player.y, 16, {
       color: "#FF4655",
       speedMin: 70,
       speedMax: 210,
     });
-    this.ctx.effects.addFloatingText(this.player.x, this.player.y - 36, `GOLPEADO (${sourceLabel})`, {
+    this.ctx.effects.addFloatingText(this.player.x, this.player.y - 36, `Fallo · ${sourceLabel}`, {
       color: "#FF4655",
       size: 15,
     });
@@ -301,7 +302,7 @@ export class DodgeMode {
 
       if (!p.hit && dist <= this.player.radius + p.radius - 3) {
         p.hit = true;
-        this._damagePlayer(p.kind === "hook" ? "GANCHO" : "SKILLSHOT");
+        this._damagePlayer(p.kind === "hook" ? "Gancho" : "Tiro de habilidad");
         return false;
       }
 
@@ -314,12 +315,13 @@ export class DodgeMode {
           this.bestStreak = Math.max(this.bestStreak, this.streak);
           if (p.closestDist < 62) {
             this.gold += 10;
-            this.ctx.effects.addFloatingText(this.player.x, this.player.y - 38, "ESQUIVADO", {
+            this.ctx.effects.addFloatingText(this.player.x, this.player.y - 38, "Hit · +100", {
               color: COLORS.cyan,
               size: 14,
               duration: 0.75,
             });
           }
+          this.ctx.effects.addComboCallout(this.player.x, this.player.y - 58, this.streak);
         }
         return false;
       }
@@ -333,7 +335,7 @@ export class DodgeMode {
         const perp = this._pointToRayDistance(this.player.x, this.player.y, b.x, b.y, b.angle);
         if (perp <= b.width / 2 + this.player.radius - 5) {
           b.didHit = true;
-          this._damagePlayer("LUX R");
+          this._damagePlayer("R de Lux");
         }
       }
       if (b.age >= b.chargeDuration + b.fireDuration) {
@@ -343,11 +345,12 @@ export class DodgeMode {
           this.gold += 25;
           this.streak += 1;
           this.bestStreak = Math.max(this.bestStreak, this.streak);
-          this.ctx.effects.addFloatingText(this.player.x, this.player.y - 40, "ESQUIVADO", {
+          this.ctx.effects.addFloatingText(this.player.x, this.player.y - 40, "Hit · +150", {
             color: "#FFE27A",
             size: 15,
             duration: 0.8,
           });
+          this.ctx.effects.addComboCallout(this.player.x, this.player.y - 60, this.streak);
         }
         return false;
       }
@@ -391,7 +394,7 @@ export class DodgeMode {
       score,
       grade,
       difficultyLabel: this.cfg.label,
-      headline: this.player.hp > 0 ? "¡Sobreviviste al Asedio!" : "Eliminado en el Río",
+      headline: this.player.hp > 0 ? "¡Sobreviviste en el río!" : "Derrota",
       metrics: {
         survived_seconds: survived,
         dodged_count: this.dodgedCount,
@@ -400,12 +403,12 @@ export class DodgeMode {
         hits_taken: this.hitsTaken,
       },
       displayMetrics: [
-        { label: "Tiempo Sobrevivido", value: `${survived.toFixed(1)}s` },
+        { label: "Tiempo vivo", value: `${survived.toFixed(1)}s` },
         { label: "Esquivados", value: String(this.dodgedCount) },
-        { label: "Reacción Prom.", value: avgReactionMs ? `${avgReactionMs} ms` : "—" },
-        { label: "Mejor Racha", value: `×${this.bestStreak}` },
-        { label: "Golpes Recibidos", value: String(this.hitsTaken) },
-        { label: "Oro Ganado", value: `${this.gold}g` },
+        { label: "Reacción prom.", value: avgReactionMs ? `${avgReactionMs} ms` : "—" },
+        { label: "Mejor Combo", value: `×${this.bestStreak}` },
+        { label: "Fallos (golpes)", value: String(this.hitsTaken) },
+        { label: "Oro ganado", value: `${this.gold}g` },
       ],
     });
   }
@@ -581,7 +584,7 @@ export class DodgeMode {
         { label: "Reacción", value: avgMs, color: "#FFE27A" },
       ],
       [
-        { label: "Racha", value: `×${this.streak}`, color: "#2EE59D" },
+        { label: "Combo", value: `×${this.streak}`, color: "#2EE59D" },
       ]
     );
 
@@ -600,6 +603,7 @@ export class DodgeMode {
       itemImages: ["berserkers", "infinity_edge"].map((k) => this.ctx.getImage(`item:${k}`)),
     });
 
+    this.ctx.effects.drawEdgeFlash(ctx, this.w, this.h);
     ctx.restore();
   }
 }

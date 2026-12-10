@@ -1,1 +1,1 @@
-"""Backend package for LoL Skill Arena."""
+"""Paquete backend de Arena de Entrenamiento LoL."""

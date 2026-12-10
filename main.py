@@ -1,4 +1,4 @@
-"""FastAPI server for LoL Skill Arena."""
+"""Servidor FastAPI para Arena de Entrenamiento LoL."""
 
 from __future__ import annotations
 
@@ -31,31 +31,31 @@ DDRAGON_VERSIONS_URL = "https://ddragon.leagueoflegends.com/api/versions.json"
 FALLBACK_VERSION = "14.24.1"
 
 PLAYABLE_CHAMPIONS = [
-    {"id": "Jinx", "name": "Jinx", "title": "La Bala Perdida", "role": "ADC"},
-    {"id": "Ezreal", "name": "Ezreal", "title": "El Explorador Pródigo", "role": "ADC"},
-    {"id": "Kaisa", "name": "Kai'Sa", "title": "La Hija del Vacío", "role": "ADC"},
-    {"id": "Vayne", "name": "Vayne", "title": "La Cazadora Nocturna", "role": "ADC"},
-    {"id": "Ashe", "name": "Ashe", "title": "La Arquera de Hielo", "role": "ADC"},
+    {"id": "Jinx", "name": "Jinx", "title": "La Bala Perdida", "role": "Tirador"},
+    {"id": "Ezreal", "name": "Ezreal", "title": "El Explorador Pródigo", "role": "Tirador"},
+    {"id": "Kaisa", "name": "Kai'Sa", "title": "La Hija del Vacío", "role": "Tirador"},
+    {"id": "Vayne", "name": "Vayne", "title": "La Cazadora Nocturna", "role": "Tirador"},
+    {"id": "Ashe", "name": "Ashe", "title": "La Arquera de Hielo", "role": "Tirador"},
 ]
 
 ENEMY_CHAMPIONS = [
-    {"id": "Darius", "name": "Darius", "role": "Bruiser"},
-    {"id": "Zed", "name": "Zed", "role": "Assassin"},
-    {"id": "Lux", "name": "Lux", "role": "Mage"},
-    {"id": "Blitzcrank", "name": "Blitzcrank", "role": "Hook"},
-    {"id": "Thresh", "name": "Thresh", "role": "Hook"},
-    {"id": "Ezreal", "name": "Ezreal", "role": "Poke"},
+    {"id": "Darius", "name": "Darius", "role": "Luchador"},
+    {"id": "Zed", "name": "Zed", "role": "Asesino"},
+    {"id": "Lux", "name": "Lux", "role": "Mago"},
+    {"id": "Blitzcrank", "name": "Blitzcrank", "role": "Gancho"},
+    {"id": "Thresh", "name": "Thresh", "role": "Gancho"},
+    {"id": "Ezreal", "name": "Ezreal", "role": "Pokeo"},
     {"id": "Morgana", "name": "Morgana", "role": "Control"},
-    {"id": "Ahri", "name": "Ahri", "role": "Mage"},
+    {"id": "Ahri", "name": "Ahri", "role": "Mago"},
 ]
 
 JUNGLER_CHAMPIONS = [
-    {"id": "LeeSin", "name": "Lee Sin", "role": "Jungle"},
-    {"id": "Khazix", "name": "Kha'Zix", "role": "Jungle"},
-    {"id": "Vi", "name": "Vi", "role": "Jungle"},
-    {"id": "Kayn", "name": "Kayn", "role": "Jungle"},
-    {"id": "Elise", "name": "Elise", "role": "Jungle"},
-    {"id": "Nidalee", "name": "Nidalee", "role": "Jungle"},
+    {"id": "LeeSin", "name": "Lee Sin", "role": "Jungla"},
+    {"id": "Khazix", "name": "Kha'Zix", "role": "Jungla"},
+    {"id": "Vi", "name": "Vi", "role": "Jungla"},
+    {"id": "Kayn", "name": "Kayn", "role": "Jungla"},
+    {"id": "Elise", "name": "Elise", "role": "Jungla"},
+    {"id": "Nidalee", "name": "Nidalee", "role": "Jungla"},
 ]
 
 REFERENCE_ITEMS = {
@@ -70,7 +70,7 @@ REFERENCE_ITEMS = {
 def _fetch_latest_version_sync() -> Optional[str]:
     req = urllib.request.Request(
         DDRAGON_VERSIONS_URL,
-        headers={"User-Agent": "lol-skill-arena/1.0"},
+        headers={"User-Agent": "arena-entrenamiento-lol/1.0"},
     )
     try:
         with urllib.request.urlopen(req, timeout=5) as response:
@@ -85,7 +85,7 @@ def _fetch_latest_version_sync() -> Optional[str]:
 
 
 async def resolve_ddragon_version() -> tuple[str, bool]:
-    """Return (version, from_cache). Refreshes from Data Dragon when cache is stale."""
+    """Devuelve (versión, desde_caché). Actualiza desde Data Dragon cuando expira la caché."""
     cached_version, is_fresh = get_cached_ddragon_version()
     if cached_version and is_fresh:
         return cached_version, True
@@ -120,7 +120,7 @@ def build_assets_payload(version: str, from_cache: bool) -> dict[str, Any]:
     spells = {
         "smite": {
             "id": "SummonerSmite",
-            "name": "Aplastar (Smite)",
+            "name": "Castigo (Smite)",
             "image": f"{cdn}/img/spell/SummonerSmite.png",
         },
     }
@@ -151,7 +151,7 @@ def build_assets_payload(version: str, from_cache: bool) -> dict[str, Any]:
 class ScoreCreate(BaseModel):
     player_name: str = Field(default="Invocador", max_length=40)
     mode: Literal["kiting", "dodge", "smite", "macro"]
-    difficulty: str = Field(default="normal", max_length=40)
+    difficulty: str = Field(default="Normal", max_length=40)
     score: float = Field(ge=0)
     metrics_json: Union[dict[str, Any], str] = Field(default_factory=dict)
     created_at: Optional[str] = None
@@ -164,16 +164,16 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="LoL Skill Arena",
+    title="Arena de Entrenamiento LoL",
     description="Entrenamiento mecánico y de toma de decisiones para League of Legends",
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
 )
 
 
 @app.get("/api/health")
 async def health_check() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": "ok", "mensaje": "Servidor activo"}
 
 
 @app.get("/api/assets")
@@ -185,7 +185,7 @@ async def get_assets() -> dict[str, Any]:
 @app.post("/api/scores")
 async def create_score(payload: ScoreCreate) -> dict[str, Any]:
     clean_name = payload.player_name.strip()[:32] or "Invocador"
-    clean_difficulty = payload.difficulty.strip()[:32] or "normal"
+    clean_difficulty = payload.difficulty.strip()[:32] or "Normal"
 
     if isinstance(payload.metrics_json, str):
         try:
@@ -193,7 +193,8 @@ async def create_score(payload: ScoreCreate) -> dict[str, Any]:
             metrics_str = payload.metrics_json
         except json.JSONDecodeError as exc:
             raise HTTPException(
-                status_code=400, detail="metrics_json must be valid JSON"
+                status_code=400,
+                detail="El campo metrics_json debe contener un JSON válido.",
             ) from exc
     else:
         metrics_str = json.dumps(payload.metrics_json, ensure_ascii=False)
@@ -217,7 +218,7 @@ async def read_leaderboard(
     if mode not in VALID_MODES:
         raise HTTPException(
             status_code=404,
-            detail=f"Modo desconocido '{mode}'. Modos válidos: {', '.join(VALID_MODES)}",
+            detail=f"Modo desconocido '{mode}'. Modos válidos: {', '.join(VALID_MODES)}.",
         )
     return get_leaderboard(mode=mode, player_name=player_name)
 
@@ -227,6 +228,6 @@ async def serve_index() -> FileResponse:
     return FileResponse(FRONTEND_DIR / "index.html")
 
 
-# Serve frontend assets (CSS, JS, training modes)
+# Servir archivos estáticos del frontend (CSS, JS y modos de entrenamiento)
 FRONTEND_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/", StaticFiles(directory=str(FRONTEND_DIR)), name="frontend")

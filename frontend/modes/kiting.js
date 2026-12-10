@@ -18,7 +18,7 @@ import {
 
 const DIFFICULTIES = {
   early: {
-    label: "Early Game (1.15 AS)",
+    label: "Fácil · Early (1.15 VA)",
     attackSpeed: 1.15,
     ad: 88,
     critChance: 0.2,
@@ -28,7 +28,7 @@ const DIFFICULTIES = {
     items: ["dorans_blade", "recurve_bow"],
   },
   mid: {
-    label: "Mid Game (1.75 AS)",
+    label: "Normal · Mid (1.75 VA)",
     attackSpeed: 1.75,
     ad: 148,
     critChance: 0.45,
@@ -38,7 +38,7 @@ const DIFFICULTIES = {
     items: ["berserkers", "recurve_bow", "kraken_slayer"],
   },
   late: {
-    label: "Late Game (2.40 AS)",
+    label: "Difícil · Late (2.40 VA)",
     attackSpeed: 2.4,
     ad: 235,
     critChance: 0.75,
@@ -140,17 +140,24 @@ export class KitingMode {
       this.canceledAutos += 1;
       this.streak = 0;
       this.ctx.sound.playAutoCanceled();
-      this.ctx.effects.addFloatingText(this.player.x, this.player.y - 44, "AUTO CANCELADO", {
+      this.ctx.effects.triggerEdgeFlash(0.45);
+      this.ctx.effects.addFloatingText(this.player.x, this.player.y - 44, "Fallo · Auto cancelado", {
         color: "#FF5A65",
-        size: 15,
+        size: 14,
         duration: 0.85,
       });
     }
 
-    // Count misclick only if right-clicking right beside Darius's hitbox by mistake
+    // Contar fallo si hace clic derecho muy cerca de Darius sin acertarle
     const clickToEnemy = this._dist(x, y, this.enemy.x, this.enemy.y);
     if (clickToEnemy > this.enemy.radius + 14 && clickToEnemy < this.enemy.radius + 42) {
       this.misclicks += 1;
+      this.ctx.effects.triggerEdgeFlash(0.3);
+      this.ctx.effects.addFloatingText(x, y - 16, "Fallo", {
+        color: "#F39C12",
+        size: 13,
+        duration: 0.7,
+      });
     }
 
     this.player.targetX = clamped.x;
@@ -250,6 +257,12 @@ export class KitingMode {
         this._commandAttack(x, y);
       } else {
         this.misclicks += 1;
+        this.ctx.effects.triggerEdgeFlash(0.28);
+        this.ctx.effects.addFloatingText(x, y - 14, "Fallo", {
+          color: "#F39C12",
+          size: 13,
+          duration: 0.65,
+        });
       }
     }
   }
@@ -334,14 +347,15 @@ export class KitingMode {
       this.streak = 0;
       this.screenShake = 7;
       this.ctx.sound.playDamageTaken();
+      this.ctx.effects.triggerEdgeFlash(0.85);
       this.ctx.effects.addParticles(this.player.x, this.player.y, 12, {
         color: "#FF4655",
         speedMin: 60,
         speedMax: 180,
       });
-      this.ctx.effects.addFloatingText(this.player.x, this.player.y - 36, "-120", {
+      this.ctx.effects.addFloatingText(this.player.x, this.player.y - 36, "Fallo · -120", {
         color: "#FF4655",
-        size: 18,
+        size: 16,
       });
     }
 
@@ -379,17 +393,18 @@ export class KitingMode {
     this.ctx.effects.addFloatingText(
       this.enemy.x + (Math.random() - 0.5) * 24,
       this.enemy.y - 28,
-      proj.isCrit ? `${proj.damage}!` : String(proj.damage),
+      proj.isCrit ? `Hit ${proj.damage}!` : `Hit ${proj.damage}`,
       {
         color: proj.isCrit ? COLORS.critOrange : "#F0E6D2",
-        size: proj.isCrit ? 20 : 16,
+        size: proj.isCrit ? 19 : 15,
       }
     );
+    this.ctx.effects.addComboCallout(this.player.x, this.player.y - 54, this.streak);
 
     if (this.enemy.hp <= 0) {
       this.enemy.kills += 1;
       this.gold += 300;
-      this.ctx.effects.addFloatingText(this.enemy.x, this.enemy.y - 48, "+300g ELIMINACIÓN", {
+      this.ctx.effects.addFloatingText(this.enemy.x, this.enemy.y - 50, "+300g · ¡Baja!", {
         color: "#F5C249",
         size: 17,
         duration: 1.15,
@@ -437,7 +452,7 @@ export class KitingMode {
       score,
       grade,
       difficultyLabel: this.cfg.label,
-      headline: this.player.hp <= 0 ? "Derrotado en Combate" : "Sesión de Kiting Completada",
+      headline: this.player.hp <= 0 ? "Derrota" : "Entrenamiento de Kittear completado",
       metrics: {
         effective_dps_pct: Number(effectiveDpsPct.toFixed(1)),
         completed_autos: this.completedAutos,
@@ -448,12 +463,12 @@ export class KitingMode {
         total_damage: this.totalDamage,
       },
       displayMetrics: [
-        { label: "DPS Efectivo", value: `${effectiveDpsPct.toFixed(1)}%` },
-        { label: "Autos Completados", value: String(this.completedAutos) },
-        { label: "Autos Cancelados", value: String(this.canceledAutos) },
-        { label: "Tiempo Muerto", value: `${this.idleAttackTime.toFixed(2)}s` },
-        { label: "Misclicks", value: String(this.misclicks) },
-        { label: "Daño Total", value: this.totalDamage.toLocaleString("es-ES") },
+        { label: "DPS efectivo", value: `${effectiveDpsPct.toFixed(1)}%` },
+        { label: "Autos acertados", value: String(this.completedAutos) },
+        { label: "Autos cancelados", value: String(this.canceledAutos) },
+        { label: "Tiempo muerto", value: `${this.idleAttackTime.toFixed(2)}s` },
+        { label: "Fallos", value: String(this.misclicks) },
+        { label: "Daño total", value: this.totalDamage.toLocaleString("es-AR") },
       ],
     });
   }
@@ -569,6 +584,7 @@ export class KitingMode {
       itemImages: this.cfg.items.map((k) => this.ctx.getImage(`item:${k}`)),
     });
 
+    this.ctx.effects.drawEdgeFlash(ctx, this.w, this.h);
     ctx.restore();
   }
 }

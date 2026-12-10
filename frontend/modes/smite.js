@@ -13,7 +13,7 @@ import {
 
 const TIERS = {
   "600": {
-    label: "600 HP (Early)",
+    label: "Fácil · 600 HP",
     threshold: 600,
     startHpMin: 2600,
     startHpMax: 3400,
@@ -24,7 +24,7 @@ const TIERS = {
     enemyReactMax: 610,
   },
   "900": {
-    label: "900 HP (Mid)",
+    label: "Normal · 900 HP",
     threshold: 900,
     startHpMin: 3400,
     startHpMax: 4300,
@@ -35,7 +35,7 @@ const TIERS = {
     enemyReactMax: 520,
   },
   "1200": {
-    label: "1200 HP (Full)",
+    label: "Difícil · 1200 HP",
     threshold: 1200,
     startHpMin: 4200,
     startHpMax: 5400,
@@ -48,13 +48,13 @@ const TIERS = {
 };
 
 const BURST_EVENTS = [
-  "Jhin 4º Disparo",
-  "Lux Chispa Final",
-  "Lee Sin Q2",
-  "Kai'Sa Pasiva",
-  "Syndra Definitiva",
-  "Ezreal R + Q",
-  "Kha'Zix Q Aislada",
+  "4º tiro de Jhin",
+  "R de Lux",
+  "Q2 de Lee Sin",
+  "Pasiva de Kai'Sa",
+  "R de Syndra",
+  "Combo de Ezreal",
+  "Q aislada de Kha'Zix",
 ];
 
 const TOTAL_ROUNDS = 5;
@@ -157,14 +157,14 @@ export class SmiteMode {
 
       this.ctx.sound.playSmite("success");
       this.ctx.effects.addSmiteBolt(this.boss.x, this.boss.y, true);
-      this.ctx.effects.addFloatingText(this.boss.x, this.boss.y - 72, "SMITE PERFECTO", {
+      this.ctx.effects.addFloatingText(this.boss.x, this.boss.y - 76, "Hit · +650", {
         color: "#FFE27A",
         size: 24,
         duration: 1.5,
       });
       this.ctx.effects.addFloatingText(
         this.boss.x,
-        this.boss.y - 40,
+        this.boss.y - 44,
         `${hpBefore} HP · ${reactionMs} ms`,
         {
           color: COLORS.cyan,
@@ -172,6 +172,7 @@ export class SmiteMode {
           duration: 1.5,
         }
       );
+      this.ctx.effects.addComboCallout(this.boss.x, this.boss.y - 104, this.streak);
 
       this.roundBanner = {
         title: "OBJETIVO ASEGURADO",
@@ -179,7 +180,7 @@ export class SmiteMode {
         color: "#2EE59D",
       };
     } else {
-      // SMITE TOO EARLY!
+      // SMITE TEMPRANO
       const leftover = Math.round(this.boss.hp - this.tier.threshold);
       this.boss.hp = leftover;
       this.earlySmites += 1;
@@ -196,20 +197,21 @@ export class SmiteMode {
       });
 
       this.ctx.sound.playSmite("fail");
+      this.ctx.effects.triggerEdgeFlash(0.85);
       this.ctx.effects.addSmiteBolt(this.boss.x, this.boss.y, false);
       this.ctx.effects.addFloatingText(
         this.boss.x,
         this.boss.y - 70,
-        `SMITE TEMPRANO (${leftover} HP)`,
+        `Fallo · Smite temprano (${leftover} HP)`,
         {
           color: "#FF5A65",
-          size: 20,
+          size: 19,
           duration: 1.5,
         }
       );
 
       this.roundBanner = {
-        title: "SMITE TEMPRANO · ROBADO",
+        title: "FALLO · SMITE TEMPRANO",
         sub: `Quedó a ${leftover} HP y ${this.enemyJunglerId} lo aseguró`,
         color: "#FF4655",
       };
@@ -237,16 +239,17 @@ export class SmiteMode {
     });
 
     this.ctx.sound.playSmite("fail");
+    this.ctx.effects.triggerEdgeFlash(0.9);
     this.ctx.effects.addSmiteBolt(this.boss.x, this.boss.y, false);
-    this.ctx.effects.addFloatingText(this.boss.x, this.boss.y - 70, "¡ROBADO POR EL JUNGLA!", {
+    this.ctx.effects.addFloatingText(this.boss.x, this.boss.y - 70, "Fallo · ¡Objetivo robado!", {
       color: "#FF4655",
-      size: 21,
+      size: 20,
       duration: 1.5,
     });
 
     this.roundBanner = {
-      title: "OBJETIVO ROBADO",
-      sub: `${this.enemyJunglerId} lanzó Smite en ${Math.round(this.boss.enemySmiteDelayMs)} ms`,
+      title: "FALLO · OBJETIVO ROBADO",
+      sub: `${this.enemyJunglerId} tiró Smite en ${Math.round(this.boss.enemySmiteDelayMs)} ms`,
       color: "#FF4655",
     };
 
@@ -257,7 +260,7 @@ export class SmiteMode {
   onKeyDown(key) {
     if (this.finished) return;
     const smiteKey = (this.ctx.keybinds.smite || "d").toLowerCase();
-    if (key === smiteKey || key === "d") {
+    if (key === smiteKey || key === "d" || key === "f") {
       this._triggerSmite();
     }
   }
@@ -399,10 +402,10 @@ export class SmiteMode {
       difficultyLabel: this.tier.label,
       headline:
         this.securedCount >= 4
-          ? "¡Maestro de Objetivos!"
+          ? "¡Maestro del Smite!"
           : this.securedCount >= 2
-            ? "Duelo de Smite Finalizado"
-            : "Objetivos Robados",
+            ? "Duelo de Smitear finalizado"
+            : "Derrota",
       metrics: {
         secured_count: this.securedCount,
         total_rounds: TOTAL_ROUNDS,
@@ -414,11 +417,11 @@ export class SmiteMode {
       },
       displayMetrics: [
         { label: "Asegurados", value: `${this.securedCount} / ${TOTAL_ROUNDS} (${secureRatePct.toFixed(0)}%)` },
-        { label: "Reacción Prom.", value: avgReactionMs ? `${avgReactionMs} ms` : "—" },
-        { label: "HP Restante Prom.", value: avgHpRemaining ? `${avgHpRemaining} HP` : "—" },
-        { label: "Smites Tempranos", value: String(this.earlySmites) },
+        { label: "Reacción prom.", value: avgReactionMs ? `${avgReactionMs} ms` : "—" },
+        { label: "HP restante prom.", value: avgHpRemaining ? `${avgHpRemaining} HP` : "—" },
+        { label: "Fallos tempranos", value: String(this.earlySmites) },
         { label: "Umbral Smite", value: `${this.tier.threshold} HP` },
-        { label: "Oro de Objetivos", value: `${this.gold}g` },
+        { label: "Oro ganado", value: `${this.gold}g` },
       ],
     });
   }
@@ -450,7 +453,7 @@ export class SmiteMode {
     ctx.font = "800 12px 'Inter', sans-serif";
     ctx.fillText(
       isLethal
-        ? `¡EN RANGO LETAL! PRESIONA [${this.ctx.keybinds.smite.toUpperCase()}]`
+        ? `¡RANGO LETAL! PRESIONÁ [${this.ctx.keybinds.smite.toUpperCase()} / F]`
         : `UMBRAL SMITE: ${this.tier.threshold} HP`,
       x + barW,
       y - 10
@@ -485,7 +488,7 @@ export class SmiteMode {
     ctx.textBaseline = "middle";
     ctx.strokeStyle = "#010A13";
     ctx.lineWidth = 4;
-    const hpText = `${Math.max(0, Math.round(boss.hp)).toLocaleString("es-ES")} HP`;
+    const hpText = `${Math.max(0, Math.round(boss.hp)).toLocaleString("es-AR")} HP`;
     ctx.strokeText(hpText, x + barW / 2, y + barH / 2 + 1);
     ctx.fillText(hpText, x + barW / 2, y + barH / 2 + 1);
 
@@ -567,7 +570,7 @@ export class SmiteMode {
         fallbackText: this.ctx.champion.name,
         borderColor: COLORS.cyan,
         showHpBar: false,
-        label: "Tú (Aliado)",
+        label: "Vos (Aliado)",
       });
 
       // Enemy jungler contesting on right of pit
@@ -657,6 +660,7 @@ export class SmiteMode {
       ),
     });
 
+    this.ctx.effects.drawEdgeFlash(ctx, this.w, this.h);
     ctx.restore();
   }
 }
