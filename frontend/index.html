@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/style.css?v=4" />
 </head>
 <body>
   <!-- Barra superior fija -->
@@ -29,7 +29,7 @@
     </button>
 
     <div class="topbar-controls">
-      <button id="headerPlayerPill" class="player-pill hidden" type="button" title="Cambiar Nombre de Invocador">
+      <button id="headerPlayerPill" class="player-pill hidden" hidden type="button" title="Cambiar Nombre de Invocador">
         <span class="field-label">Invocador</span>
         <strong id="headerPlayerName">Invocador</strong>
         <span class="edit-pencil" aria-hidden="true">✎</span>
@@ -51,7 +51,7 @@
   <main class="workspace">
     <!-- PASO 1: PORTADA INICIAL -->
     <section id="screenCover" class="screen-center">
-      <div id="coverChallengeBanner" class="challenge-banner hidden" role="status"></div>
+      <div id="coverChallengeBanner" class="challenge-banner hidden" hidden role="status"></div>
 
       <div class="hero-card glass-panel">
         <div class="hero-crest" aria-hidden="true">
@@ -60,7 +60,7 @@
         <div class="hero-eyebrow">ENTRENAMIENTO PARA LEAGUE OF LEGENDS</div>
         <h2 class="hero-title">Arena de Entrenamiento LoL</h2>
         <p class="hero-desc">
-          Mejorá tu kitteo, esquivá tiros de habilidad bajo presión, asegurá objetivos con Smite y afiná tu visión al mapa sin lag y desde el navegador.
+          Mejora tu kitteo, esquiva tiros de habilidad bajo presión, asegura objetivos con Smite y afina tu visión al mapa sin lag y desde el navegador.
         </p>
 
         <div class="hero-actions">
@@ -75,12 +75,12 @@
     </section>
 
     <!-- PASO 2: NOMBRE DE INVOCADOR -->
-    <section id="screenName" class="screen-center hidden">
-      <div id="nameChallengeBanner" class="challenge-banner hidden" role="status"></div>
+    <section id="screenName" class="screen-center hidden" hidden>
+      <div id="nameChallengeBanner" class="challenge-banner hidden" hidden role="status"></div>
 
       <div class="step-card glass-panel">
         <div class="overlay-eyebrow">PASO 1 · IDENTIDAD</div>
-        <h2 class="step-title">Ingresá tu Nombre de Invocador</h2>
+        <h2 class="step-title">Ingresa tu Nombre de Invocador</h2>
         <p class="step-desc">
           Se guardará automáticamente en este navegador para registrar tus puntajes, tu Récord personal y tus enlaces de desafío.
         </p>
@@ -111,11 +111,11 @@
     </section>
 
     <!-- PASO 3: MENÚ PRINCIPAL DE MODOS -->
-    <section id="screenMenu" class="menu-screen hidden">
+    <section id="screenMenu" class="menu-screen hidden" hidden>
       <div class="menu-header glass-panel">
         <div>
           <div class="overlay-eyebrow">SELECCIÓN DE MODO</div>
-          <h2 class="menu-title">Elegí qué querés entrenar hoy</h2>
+          <h2 class="menu-title">Elige qué quieres entrenar hoy</h2>
         </div>
         <div class="menu-header-actions">
           <button id="menuRankingBtn" class="hex-btn hex-btn-secondary" type="button">
@@ -132,19 +132,15 @@
               <rect width="320" height="140" fill="#071224"/>
               <path d="M0 35H320 M0 70H320 M0 105H320 M64 0V140 M128 0V140 M192 0V140 M256 0V140" stroke="#C89B3C" stroke-opacity="0.09" stroke-width="1"/>
               <circle cx="96" cy="76" r="54" fill="none" stroke="#0AC8B9" stroke-opacity="0.35" stroke-dasharray="6 5" stroke-width="1.5"/>
-              <!-- Flechas verdes de movimiento -->
               <circle cx="44" cy="96" r="10" fill="none" stroke="#2EE59D" stroke-width="1.6"/>
               <path d="M44 82L44 88 M44 104L44 110 M30 96L36 96 M52 96L58 96" stroke="#2EE59D" stroke-width="1.8" stroke-linecap="round"/>
-              <!-- Jugador ADC -->
               <rect x="74" y="42" width="44" height="5" fill="#010A13" stroke="#C89B3C" stroke-width="0.8"/>
               <rect x="75" y="43" width="34" height="3" fill="#F5B841"/>
               <circle cx="96" cy="76" r="18" fill="#0D2842" stroke="#0AC8B9" stroke-width="2.5"/>
               <text x="96" y="81" text-anchor="middle" fill="#F0E6D2" font-size="11" font-weight="800" font-family="Inter,sans-serif">ADC</text>
-              <!-- Proyectiles -->
               <circle cx="144" cy="72" r="4.5" fill="#FF8C32"/>
               <circle cx="176" cy="69" r="5.5" fill="#FFE27A"/>
               <line x1="118" y1="74" x2="170" y2="69" stroke="#FFE27A" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="4 4"/>
-              <!-- Enemigo Darius -->
               <circle cx="228" cy="66" r="32" fill="none" stroke="#FF4655" stroke-opacity="0.28" stroke-width="1.5"/>
               <rect x="204" y="34" width="48" height="6" fill="#010A13" stroke="#C89B3C" stroke-width="0.8"/>
               <rect x="205" y="35" width="28" height="4" fill="#E74C3C"/>
@@ -155,10 +151,10 @@
           <div class="mode-card-body">
             <div class="mode-card-head">
               <span class="mode-tag">TIRADOR</span>
-              <span class="mode-keys-mini"><kbd>A</kbd><kbd>Clic der.</kbd></span>
+              <span class="mode-keys-mini"><kbd>A</kbd> <kbd>Clic der.</kbd></span>
             </div>
             <h3 class="mode-card-title">Kittear</h3>
-            <p class="mode-card-desc">Pegá y movete cancelando la animación de ataque sin dejar que Darius te alcance.</p>
+            <p class="mode-card-desc">Pega y muévete cancelando la animación de ataque sin dejar que Darius te alcance.</p>
           </div>
         </button>
 
@@ -168,18 +164,14 @@
             <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
               <rect width="320" height="140" fill="#071628"/>
               <polygon points="0,28 320,96 320,136 0,68" fill="#0AC8B9" fill-opacity="0.14"/>
-              <!-- Rayo Lux R -->
               <line x1="16" y1="22" x2="306" y2="112" stroke="#FF4655" stroke-opacity="0.25" stroke-width="22"/>
               <line x1="16" y1="22" x2="306" y2="112" stroke="#FFE27A" stroke-width="3.5"/>
-              <!-- Gancho Blitz -->
               <line x1="296" y1="36" x2="218" y2="62" stroke="#F5C249" stroke-width="2.5" stroke-dasharray="5 3"/>
               <rect x="200" y="55" width="22" height="14" rx="7" transform="rotate(-18 211 62)" fill="#F5C249"/>
-              <!-- Proyectil Ezreal -->
               <rect x="76" y="96" width="28" height="10" rx="5" transform="rotate(-24 90 101)" fill="#0AC8B9"/>
-              <!-- Jugador esquivando -->
               <path d="M142 92 Q154 78 164 68" fill="none" stroke="#2EE59D" stroke-width="2" stroke-dasharray="3 3"/>
               <circle cx="142" cy="92" r="16" fill="#0E2C47" stroke="#2EE59D" stroke-width="2.5"/>
-              <text x="142" y="96" text-anchor="middle" fill="#F0E6D2" font-size="10" font-weight="800" font-family="Inter,sans-serif">VOS</text>
+              <text x="142" y="96" text-anchor="middle" fill="#F0E6D2" font-size="10" font-weight="800" font-family="Inter,sans-serif">TÚ</text>
             </svg>
           </div>
           <div class="mode-card-body">
@@ -188,7 +180,7 @@
               <span class="mode-keys-mini"><kbd>Clic der.</kbd></span>
             </div>
             <h3 class="mode-card-title">Dodgear</h3>
-            <p class="mode-card-desc">Esquivá tiros de habilidad cruzados en el carril central con dificultad progresiva.</p>
+            <p class="mode-card-desc">Esquiva tiros de habilidad cruzados en el carril central con dificultad progresiva.</p>
           </div>
         </button>
 
@@ -197,16 +189,13 @@
           <div class="mode-preview" aria-hidden="true">
             <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
               <rect width="320" height="140" fill="#0B1124"/>
-              <!-- Barra de vida jefe -->
               <rect x="46" y="14" width="228" height="16" rx="4" fill="#020914" stroke="#C89B3C" stroke-width="1.4"/>
               <rect x="48" y="16" width="76" height="12" rx="2" fill="#2EE59D"/>
               <rect x="116" y="10" width="3.5" height="24" fill="#FFE27A"/>
               <text x="160" y="26" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800" font-family="Inter,sans-serif">980 / 4800 HP</text>
-              <!-- Foso y Barón -->
               <circle cx="160" cy="86" r="44" fill="none" stroke="#9B59B6" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="7 5"/>
               <circle cx="160" cy="86" r="28" fill="#7D3C98" stroke="#2EE59D" stroke-width="2.5"/>
               <text x="160" y="90" text-anchor="middle" fill="#F0E6D2" font-size="10" font-weight="800" font-family="Cinzel,serif">BARÓN</text>
-              <!-- Rayo Smite -->
               <polyline points="172,34 156,56 168,62 152,88" fill="none" stroke="#FFE27A" stroke-width="4.5" stroke-linejoin="round"/>
               <polyline points="172,34 156,56 168,62 152,88" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
             </svg>
@@ -214,10 +203,10 @@
           <div class="mode-card-body">
             <div class="mode-card-head">
               <span class="mode-tag">JUNGLA</span>
-              <span class="mode-keys-mini"><kbd>D</kbd><kbd>F</kbd></span>
+              <span class="mode-keys-mini"><kbd>D</kbd> <kbd>F</kbd></span>
             </div>
             <h3 class="mode-card-title">Smitear</h3>
-            <p class="mode-card-desc">Asegurá Barón y Dragón Anciano con Smite de 600, 1000 o 1400 de daño.</p>
+            <p class="mode-card-desc">Asegura Barón y Dragón Anciano con Smite de 600, 1000 o 1400 de daño.</p>
           </div>
         </button>
 
@@ -226,14 +215,12 @@
           <div class="mode-preview" aria-hidden="true">
             <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
               <rect width="320" height="140" fill="#081426"/>
-              <!-- Súbditos en línea -->
               <rect x="18" y="34" width="165" height="78" rx="10" fill="#122640" stroke="#C89B3C" stroke-opacity="0.25"/>
               <circle cx="62" cy="72" r="13" fill="#0E2C47" stroke="#0AC8B9" stroke-width="2"/>
               <circle cx="122" cy="58" r="10" fill="#8E2630" stroke="#FFE27A" stroke-width="2"/>
               <rect x="108" y="42" width="28" height="4" fill="#F5C249"/>
               <circle cx="146" cy="84" r="10" fill="#6F286E" stroke="#E74C3C" stroke-width="1.8"/>
               <text x="122" y="37" text-anchor="middle" fill="#F5C249" font-size="9.5" font-weight="800" font-family="Inter,sans-serif">+21g</text>
-              <!-- Minimapa táctico -->
               <rect x="206" y="22" width="96" height="96" rx="8" fill="#071928" stroke="#FF4655" stroke-width="2"/>
               <line x1="216" y1="32" x2="292" y2="108" stroke="#0AC8B9" stroke-opacity="0.4" stroke-width="10"/>
               <circle cx="240" cy="54" r="14" fill="#FF4655" fill-opacity="0.25" stroke="#FF4655" stroke-width="2"/>
@@ -243,10 +230,10 @@
           <div class="mode-card-body">
             <div class="mode-card-head">
               <span class="mode-tag">MACRO</span>
-              <span class="mode-keys-mini"><kbd>A</kbd><kbd>Clic der.</kbd><kbd>1–4</kbd></span>
+              <span class="mode-keys-mini"><kbd>A</kbd> <kbd>Clic der.</kbd> <kbd>1–4</kbd></span>
             </div>
             <h3 class="mode-card-title">Visión al mapa</h3>
-            <p class="mode-card-desc">Farméa súbditos con último golpe mientras alertás al jungla enemigo en el minimapa.</p>
+            <p class="mode-card-desc">Farmea súbditos con último golpe mientras alertas al jungla enemigo en el minimapa.</p>
           </div>
         </button>
 
@@ -255,23 +242,18 @@
           <div class="mode-preview" aria-hidden="true">
             <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
               <rect width="320" height="140" fill="#091529"/>
-              <!-- Barra con doble marcador: Smite + Combo -->
               <rect x="34" y="16" width="252" height="16" rx="4" fill="#020914" stroke="#0AC8B9" stroke-width="1.4"/>
               <rect x="36" y="18" width="126" height="12" rx="2" fill="#0AC8B9"/>
               <rect x="94" y="11" width="3" height="26" fill="#FFE27A"/>
               <rect x="166" y="11" width="3.5" height="26" fill="#2EE59D"/>
               <text x="160" y="48" text-anchor="middle" fill="#2EE59D" font-size="10" font-weight="800" font-family="Inter,sans-serif">HABILIDAD + SMITE = 2.200 HP</text>
-              <!-- Cajas de combo -->
               <rect x="46" y="64" width="66" height="52" rx="8" fill="#0F2742" stroke="#0AC8B9" stroke-width="1.8"/>
               <text x="79" y="88" text-anchor="middle" fill="#0AC8B9" font-size="16" font-weight="900" font-family="Cinzel,serif">Q/E/R</text>
               <text x="79" y="105" text-anchor="middle" fill="#F0E6D2" font-size="8.5" font-weight="700" font-family="Inter,sans-serif">1200+</text>
-
               <text x="132" y="96" text-anchor="middle" fill="#C89B3C" font-size="22" font-weight="900">+</text>
-
               <rect x="150" y="64" width="66" height="52" rx="8" fill="#241E12" stroke="#FFE27A" stroke-width="1.8"/>
               <text x="183" y="88" text-anchor="middle" fill="#FFE27A" font-size="15" font-weight="900" font-family="Cinzel,serif">SMITE</text>
               <text x="183" y="105" text-anchor="middle" fill="#F0E6D2" font-size="8.5" font-weight="700" font-family="Inter,sans-serif">600/1000/1400</text>
-
               <text x="234" y="96" text-anchor="middle" fill="#2EE59D" font-size="20" font-weight="900">→</text>
               <circle cx="268" cy="90" r="22" fill="#5B2C6F" stroke="#2EE59D" stroke-width="2.2"/>
               <text x="268" y="94" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800" font-family="Inter,sans-serif">JEFE</text>
@@ -280,17 +262,17 @@
           <div class="mode-card-body">
             <div class="mode-card-head">
               <span class="mode-tag mode-tag-practice">PRÁCTICA LIBRE</span>
-              <span class="mode-keys-mini"><kbd>Q/E/R</kbd><kbd>D/F</kbd></span>
+              <span class="mode-keys-mini"><kbd>Q/E/R</kbd> <kbd>D/F</kbd></span>
             </div>
             <h3 class="mode-card-title">Modo de Prueba</h3>
-            <p class="mode-card-desc">Practicá combos de Nunu, Kalista, Xayah, Lee Sin o Cho'Gath + Smite sin presión.</p>
+            <p class="mode-card-desc">Practica combos de Nunu, Kalista, Xayah, Lee Sin o Cho'Gath + Smite sin presión.</p>
           </div>
         </button>
       </div>
     </section>
 
     <!-- PASO 4: PANTALLA DE PARTIDA -->
-    <section id="screenArena" class="arena-screen hidden">
+    <section id="screenArena" class="arena-screen hidden" hidden>
       <!-- Barra superior de configuración del modo activo -->
       <div class="arena-topbar glass-panel">
         <div class="arena-topbar-left">
@@ -298,7 +280,7 @@
             ← Modos
           </button>
           <span class="active-mode-badge" id="activeModeBadge">Kittear</span>
-          <span id="activeChallengePill" class="challenge-pill hidden"></span>
+          <span id="activeChallengePill" class="challenge-pill hidden" hidden></span>
         </div>
 
         <!-- Configuración para los 4 modos competitivos -->
@@ -314,8 +296,8 @@
           </div>
         </div>
 
-        <!-- Configuración en vivo para el Modo de Prueba -->
-        <div id="practiceConfigBar" class="practice-config-bar hidden">
+        <!-- Configuración en vivo solo para el Modo de Prueba -->
+        <div id="practiceConfigBar" class="practice-config-bar hidden" hidden>
           <label class="practice-select-group">
             <span>Objetivo</span>
             <select id="practiceObjectiveSelect">
@@ -376,7 +358,7 @@
           <div class="canvas-wrapper" id="canvasWrapper">
             <canvas id="arenaCanvas" width="1120" height="660"></canvas>
 
-            <!-- Modal de instrucciones previo a la partida (100% español) -->
+            <!-- Modal de instrucciones previo a la partida -->
             <div id="briefingOverlay" class="canvas-overlay">
               <div class="overlay-card">
                 <div class="overlay-eyebrow" id="briefingEyebrow">MODO DE ENTRENAMIENTO</div>
@@ -399,7 +381,7 @@
             </div>
 
             <!-- PASO 5: PANTALLA DE FIN DE PARTIDA (Ranking + Desafío a un amigo) -->
-            <div id="summaryOverlay" class="canvas-overlay hidden">
+            <div id="summaryOverlay" class="canvas-overlay hidden" hidden>
               <div class="overlay-card summary-card">
                 <div class="summary-header">
                   <div>
@@ -412,7 +394,7 @@
                   <div class="grade-badge" id="summaryGrade">S</div>
                 </div>
 
-                <div id="summaryChallengeResult" class="challenge-result hidden"></div>
+                <div id="summaryChallengeResult" class="challenge-result hidden" hidden></div>
 
                 <div class="summary-score-row">
                   <div class="score-main">
@@ -428,7 +410,6 @@
 
                 <div class="metrics-grid" id="summaryMetricsGrid"></div>
 
-                <!-- Tabla del Ranking del modo actualizada en pantalla -->
                 <div class="summary-ranking-box">
                   <div class="summary-ranking-head">
                     <span>Ranking actualizado · <strong id="summaryRankingMode">Kittear</strong></span>
@@ -484,8 +465,8 @@
     <span>Activos oficiales de Data Dragon · Proyecto independiente no afiliado a Riot Games</span>
   </footer>
 
-  <!-- Modal de Ranking Global (desde Portada o Menú) -->
-  <div id="rankingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rankingModalTitle">
+  <!-- Modal de Ranking Global -->
+  <div id="rankingModal" class="modal-backdrop hidden" hidden role="dialog" aria-modal="true" aria-labelledby="rankingModalTitle">
     <div class="modal-card modal-card-wide glass-panel">
       <div class="modal-header">
         <div>
@@ -512,14 +493,14 @@
   </div>
 
   <!-- Modal de Ajustes y Controles -->
-  <div id="keybindsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="keybindsTitle">
+  <div id="keybindsModal" class="modal-backdrop hidden" hidden role="dialog" aria-modal="true" aria-labelledby="keybindsTitle">
     <div class="modal-card glass-panel">
       <div class="modal-header">
         <h3 id="keybindsTitle">Ajustes y Controles</h3>
         <button id="closeKeybindsBtn" class="icon-btn" type="button" aria-label="Cerrar ajustes">✕</button>
       </div>
       <p class="modal-note">
-        Hacé clic en un botón y presioná la nueva tecla. El clic derecho dentro de la arena siempre mueve al campeón.
+        Haz clic en un botón y presiona la nueva tecla. El clic derecho dentro de la arena siempre mueve al campeón.
       </p>
 
       <div class="keybind-rows">
@@ -534,7 +515,7 @@
         <div class="keybind-row">
           <div>
             <strong>Smitear (Castigo)</strong>
-            <small>También podés usar D o F en Smitear y Modo de Prueba</small>
+            <small>También puedes usar D o F en Smitear y Modo de Prueba</small>
           </div>
           <button class="key-capture-btn" data-bind="smite" type="button">D</button>
         </div>
@@ -543,7 +524,7 @@
           <input id="quickAttackMoveToggle" type="checkbox" checked />
           <span>
             <strong>Ataque con movimiento instantáneo (sin segundo clic)</strong>
-            <small>Recomendado: ataca al instante apenas presionás la tecla</small>
+            <small>Recomendado: ataca al instante apenas presionas la tecla</small>
           </span>
         </label>
       </div>
@@ -555,9 +536,9 @@
     </div>
   </div>
 
-  <!-- Notificación Toast (ej. "Enlace de desafío copiado") -->
-  <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+  <!-- Notificación Toast -->
+  <div id="toastBanner" class="toast-banner hidden" hidden role="status" aria-live="polite"></div>
 
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="/app.js?v=4"></script>
 </body>
 </html>

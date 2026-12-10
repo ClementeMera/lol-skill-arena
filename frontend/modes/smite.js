@@ -9,7 +9,7 @@ import {
   drawArenaFloor,
   drawBottomHud,
   drawChampionUnit,
-} from "/hud.js";
+} from "/hud.js?v=4";
 
 const TIERS = {
   "600": {
@@ -453,7 +453,7 @@ export class SmiteMode {
     ctx.font = "800 12px 'Inter', sans-serif";
     ctx.fillText(
       isLethal
-        ? `¡RANGO LETAL! PRESIONÁ [${this.ctx.keybinds.smite.toUpperCase()} / F]`
+        ? `¡RANGO LETAL! PRESIONA [${this.ctx.keybinds.smite.toUpperCase()} / F]`
         : `UMBRAL SMITE: ${this.tier.threshold} HP`,
       x + barW,
       y - 10
@@ -570,7 +570,7 @@ export class SmiteMode {
         fallbackText: this.ctx.champion.name,
         borderColor: COLORS.cyan,
         showHpBar: false,
-        label: "Vos (Aliado)",
+        label: "Tú (Aliado)",
       });
 
       // Enemy jungler contesting on right of pit

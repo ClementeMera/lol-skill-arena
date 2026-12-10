@@ -5,7 +5,7 @@ Aplicación web de entrenamiento mecánico y de toma de decisiones para **League
 ## Flujo de usuario
 
 1. **Portada inicial:** Pantalla limpia con título **Arena de Entrenamiento LoL**, botón principal **JUGAR**, acceso rápido al **Ranking** y banner automático si el jugador entra desde un enlace de desafío (`?reto=1&modo=...&rival=...&puntaje=...`).
-2. **Nombre de Invocador:** Permite definir o editar tu Nombre de Invocador (guardado automáticamente en `localStorage`). Si venís de un enlace de desafío, te lleva directo al modo retado.
+2. **Nombre de Invocador:** Permite definir o editar tu Nombre de Invocador (guardado automáticamente en `localStorage`). Si vienes de un enlace de desafío, te lleva directo al modo retado.
 3. **Menú Principal de Modos:** Grilla visual con ilustraciones vectoriales SVG Hextech integradas para los 5 modos: **Kittear**, **Dodgear**, **Smitear**, **Visión al mapa** y **Modo de Prueba**.
 4. **Partida:** Instrucciones 100% en español, controles claros y Canvas de 60+ FPS optimizado para CPU sin input lag.
 5. **Fin de Partida:** Resumen con Nombre de Invocador, **Puntaje**, **Récord**, tabla del **Ranking** actualizada en pantalla y botón **Desafiar a un amigo** para copiar un enlace directo al reto.

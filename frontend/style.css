@@ -66,12 +66,22 @@ body {
 }
 
 .brand-btn {
-  background: transparent;
-  border: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   padding: 0;
+  margin: 0;
   cursor: pointer;
   text-align: left;
-  color: inherit;
+  color: var(--gold-bright);
+  outline: none;
+}
+
+.brand-btn:hover .brand-title {
+  color: #ffffff;
 }
 
 .brand-emblem {
@@ -402,19 +412,27 @@ body {
 }
 
 .summoner-input-wrap input {
+  appearance: none;
+  -webkit-appearance: none;
   width: 100%;
   padding: 12px 14px;
   border-radius: 8px;
-  border: 1.5px solid rgba(200, 155, 60, 0.55);
-  background: #040d1b;
-  color: var(--gold-bright);
+  border: 1.5px solid rgba(200, 155, 60, 0.6);
+  background-color: #0a1428;
+  color: #f0e6d2;
   font-size: 1rem;
   font-weight: 700;
   outline: none;
 }
 
+.summoner-input-wrap input::placeholder {
+  color: #7d8da6;
+  font-weight: 500;
+}
+
 .summoner-input-wrap input:focus {
   border-color: var(--cyan);
+  background-color: #0c1830;
 }
 
 .step-actions {
@@ -454,23 +472,28 @@ body {
 }
 
 .mode-card {
+  appearance: none;
+  -webkit-appearance: none;
   padding: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   text-align: left;
   cursor: pointer;
-  color: inherit;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  background-color: #0a1628;
+  color: #f0e6d2;
+  border: 1px solid rgba(200, 155, 60, 0.45);
+  transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
 }
 
 .mode-card:hover {
   border-color: var(--cyan);
+  background-color: #0f203a;
   transform: translateY(-2px);
 }
 
 .mode-card-practice {
-  border-color: rgba(10, 200, 185, 0.52);
+  border-color: rgba(10, 200, 185, 0.55);
 }
 
 .mode-preview {
@@ -491,19 +514,20 @@ body {
   padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
+  background-color: #0a1628;
 }
 
 .mode-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .mode-tag {
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   color: var(--cyan);
@@ -516,19 +540,19 @@ body {
 .mode-keys-mini {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .mode-keys-mini kbd {
   font-family: inherit;
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 800;
-  color: var(--gold-bright);
+  color: #f0e6d2;
   background: #030a16;
-  border: 1px solid rgba(200, 155, 60, 0.42);
-  border-radius: 4px;
-  padding: 2px 6px;
+  border: 1px solid rgba(200, 155, 60, 0.48);
+  border-radius: 5px;
+  padding: 2px 7px;
   white-space: nowrap;
 }
 
@@ -536,14 +560,18 @@ body {
   margin: 0;
   font-family: "Cinzel", Georgia, serif;
   font-size: 1.15rem;
-  color: var(--gold-bright);
+  color: #f0e6d2;
 }
 
 .mode-card-desc {
   margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.4;
-  color: #c4bfb4;
+  font-size: 0.83rem;
+  line-height: 1.42;
+  color: #a09b8c;
+}
+
+.mode-card:hover .mode-card-desc {
+  color: #d6d0c4;
 }
 
 /* PASO 4: PANTALLA DE PARTIDA */
@@ -708,8 +736,8 @@ body {
 }
 
 .practice-select-group select {
-  background: #040d1b;
-  color: var(--gold-bright);
+  background-color: #0a1428;
+  color: #f0e6d2;
   border: 1px solid rgba(200, 155, 60, 0.45);
   border-radius: 7px;
   padding: 6px 10px;
@@ -717,6 +745,11 @@ body {
   font-weight: 600;
   outline: none;
   cursor: pointer;
+}
+
+.practice-select-group select option {
+  background-color: #0a1428;
+  color: #f0e6d2;
 }
 
 .practice-select-group select:focus {
@@ -1448,4 +1481,18 @@ body {
   .summary-actions {
     justify-content: flex-end;
   }
+}
+
+/* Regla estricta al final para garantizar que .hidden y [hidden] nunca sean sobreescritos */
+[hidden],
+.hidden,
+.screen-center.hidden,
+.menu-screen.hidden,
+.arena-screen.hidden,
+.practice-config-bar.hidden,
+.config-row-inline.hidden,
+.leaderboard-panel.hidden,
+.canvas-overlay.hidden,
+.modal-backdrop.hidden {
+  display: none !important;
 }

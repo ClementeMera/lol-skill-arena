@@ -8,13 +8,13 @@
  *   5. Fin de Partida (Resumen + Ranking actualizado + Desafiar a un amigo)
  */
 
-import { soundEngine } from "/sound.js";
-import { EffectsManager, drawArenaFloor } from "/hud.js";
-import { KitingMode } from "/modes/kiting.js";
-import { DodgeMode } from "/modes/dodge.js";
-import { SmiteMode } from "/modes/smite.js";
-import { MacroMode } from "/modes/macro.js";
-import { PracticeMode } from "/modes/practice.js";
+import { soundEngine } from "/sound.js?v=4";
+import { EffectsManager, drawArenaFloor } from "/hud.js?v=4";
+import { KitingMode } from "/modes/kiting.js?v=4";
+import { DodgeMode } from "/modes/dodge.js?v=4";
+import { SmiteMode } from "/modes/smite.js?v=4";
+import { MacroMode } from "/modes/macro.js?v=4";
+import { PracticeMode } from "/modes/practice.js?v=4";
 
 const DEFAULT_KEYBINDS = {
   attackMove: "a",
@@ -30,15 +30,15 @@ const MODE_CONFIG = {
     shortName: "Kittear",
     briefingTitle: "Arena de Kitteo",
     eyebrow: "MECÁNICAS DE TIRADOR · 45 SEGUNDOS",
-    desc: "Mantené distancia contra un luchador cuerpo a cuerpo mientras maximizás tu daño cancelando la animación de ataque apenas sale el proyectil.",
+    desc: "Mantén distancia contra un luchador cuerpo a cuerpo mientras maximizas tu daño cancelando la animación de ataque apenas sale el proyectil.",
     controls: (kb) => [
       { key: kb.attackMove.toUpperCase(), label: `Ataque con movimiento (${kb.attackMove.toUpperCase()})` },
       { key: "Clic der.", label: "Moverse / Atacar a Darius" },
     ],
     tips: [
-      "Hacé clic derecho en el suelo para cancelar animación de retroceso y alejarte apenas sale el proyectil.",
-      "Usá Ataque con movimiento (A) para disparar sin caminar por error hacia el enemigo.",
-      "Observá la barra de animación de ataque (20%): si te movés antes de que se llene, cancelás el ataque y sumás un Fallo.",
+      "Haz clic derecho en el suelo para cancelar animación de retroceso y alejarte apenas sale el proyectil.",
+      "Usa Ataque con movimiento (A) para disparar sin caminar por error hacia el enemigo.",
+      "Observa la barra de animación de ataque (20%): si te mueves antes de que se llene, cancelas el ataque y sumas un Fallo.",
     ],
     difficultyLabel: "Dificultad",
     difficulties: [
@@ -54,11 +54,11 @@ const MODE_CONFIG = {
     shortName: "Dodgear",
     briefingTitle: "Esquiva de Skillshots",
     eyebrow: "REFLEJOS EN EL CARRIL CENTRAL · 60 SEGUNDOS",
-    desc: "Sobreviví en el río del carril central esquivando tiros de habilidad telegrafiados. La dificultad sube segundo a segundo hasta volverse extrema entre los 30 y 40 segundos.",
+    desc: "Sobrevive en el río del carril central esquivando tiros de habilidad telegrafiados. La dificultad sube segundo a segundo hasta volverse extrema entre los 30 y 40 segundos.",
     controls: () => [{ key: "Clic der.", label: "Moverse y esquivar" }],
     tips: [
-      "Movete en perpendicular a las líneas de aviso para salir rápido del área de impacto.",
-      "Esquivá disparos de Ezreal, ganchos de Blitzcrank/Thresh, rayos de Lux y patrones cruzados.",
+      "Muévete en perpendicular a las líneas de aviso para salir rápido del área de impacto.",
+      "Esquiva disparos de Ezreal, ganchos de Blitzcrank/Thresh, rayos de Lux y patrones cruzados.",
       "Tu tiempo de reacción se mide desde que aparece la amenaza hasta tu clic evasivo.",
     ],
     difficultyLabel: "Dificultad",
@@ -75,14 +75,14 @@ const MODE_CONFIG = {
     shortName: "Smitear",
     briefingTitle: "Duelo de Smite",
     eyebrow: "DUELO DE OBJETIVOS · 5 RONDAS",
-    desc: "Asegurá Barón Nashor y Dragón Anciano bajo ráfagas de daño impredecibles antes de que el jungla rival los robe.",
+    desc: "Asegura Barón Nashor y Dragón Anciano bajo ráfagas de daño impredecibles antes de que el jungla rival los robe.",
     controls: (kb) => [
       { key: `${kb.smite.toUpperCase()} / F`, label: "Lanzar Smite" },
       { key: "Clic izq.", label: "Smite directo sobre el objetivo" },
     ],
     tips: [
-      "Seguí la marca dorada en la barra gigante superior con los valores actuales de LoL (600 / 1000 / 1400).",
-      "Leé las ráfagas de habilidades: si tirás Smite antes de tiempo, el jungla rival asegura el objetivo.",
+      "Sigue la marca dorada en la barra gigante superior con los valores actuales de LoL (600 / 1000 / 1400).",
+      "Lee las ráfagas de habilidades: si lanzas Smite antes de tiempo, el jungla rival asegura el objetivo.",
       "Cuanto más rápido reacciones al cruzar el umbral letal, mayor será tu Puntaje.",
     ],
     difficultyLabel: "Nivel de Smite",
@@ -99,16 +99,16 @@ const MODE_CONFIG = {
     shortName: "Visión al mapa",
     briefingTitle: "Farmeo y Visión al Mapa",
     eyebrow: "ÚLTIMO GOLPE Y MINIMAPA · 60 SEGUNDOS",
-    desc: "Farméa cada súbdito con el último golpe mientras vigilás el minimapa táctico para lanzar la Alerta de peligro cuando asome el jungla rival.",
+    desc: "Farmea cada súbdito con el último golpe mientras vigilas el minimapa táctico para lanzar la Alerta de peligro cuando asome el jungla rival.",
     controls: (kb) => [
       { key: kb.attackMove.toUpperCase(), label: `Ataque con movimiento (${kb.attackMove.toUpperCase()})` },
       { key: "Clic der.", label: "Moverse / Último golpe" },
       { key: "1–4 / Clic izq.", label: "Alerta de peligro en minimapa" },
     ],
     tips: [
-      "Pegale al súbdito cuando su vida baje de la línea blanca para llevarte el oro completo.",
+      "Golpea al súbdito cuando su vida baje de la línea blanca para llevarte el oro completo.",
       "El jungla enemigo aparece solo 1.5 segundos en Río Top, Arbusto Mid, Río Bot o Jungla propia.",
-      "Presioná 1–4 o hacé clic en esa zona del minimapa para lanzar la Alerta de peligro sin perder súbditos.",
+      "Presiona 1–4 o haz clic en esa zona del minimapa para lanzar la Alerta de peligro sin perder súbditos.",
     ],
     difficultyLabel: "Dificultad",
     difficulties: [
@@ -124,16 +124,16 @@ const MODE_CONFIG = {
     shortName: "Modo de Prueba",
     briefingTitle: "Modo de Prueba: Combos + Smite",
     eyebrow: "PRÁCTICA LIBRE SIN DERROTA",
-    desc: "Practicá el timing exacto de combinar habilidades de alto daño (Nunu Q, Kalista E, Xayah E, Lee Sin Q2 o Cho'Gath R) con Smite de 600, 1000 o 1400 sobre Barón, Dragón Anciano o Heraldo.",
+    desc: "Practica el timing exacto de combinar habilidades de alto daño (Nunu Q, Kalista E, Xayah E, Lee Sin Q2 o Cho'Gath R) con Smite de 600, 1000 o 1400 sobre Barón, Dragón Anciano o Heraldo.",
     controls: (kb) => [
       { key: "Q / E / R", label: "Habilidad del campeón elegido" },
       { key: `${kb.smite.toUpperCase()} / F`, label: "Lanzar Smite" },
       { key: "A / Clic", label: "Acumular lanzas o plumas" },
     ],
     tips: [
-      "Cambiá de objetivo, nivel de Smite o campeón en vivo desde la barra superior en cualquier momento.",
+      "Cambia de objetivo, nivel de Smite o campeón en vivo desde la barra superior en cualquier momento.",
       "La marca dorada indica el daño de Smite y la marca cian muestra el umbral combinado Habilidad + Smite.",
-      "No hay derrota: si el objetivo sobrevive o muere, podés reiniciarlo al instante para repetir el combo.",
+      "No hay derrota: si el objetivo sobrevive o muere, puedes reiniciarlo al instante para repetir el combo.",
     ],
     difficultyLabel: "",
     difficulties: [],
@@ -310,22 +310,28 @@ class ArenaApp {
     this.dom.summonerNameStepInput.value = this.playerName || "";
   }
 
+  _setVisible(el, visible) {
+    if (!el) return;
+    el.classList.toggle("hidden", !visible);
+    el.hidden = !visible;
+  }
+
   _applyChallengeBanners() {
     if (!this.challenge) return;
     const modeName = MODE_CONFIG[this.challenge.mode]?.shortName || this.challenge.mode;
     const msg = `⚔ ¡${this.challenge.rival} te desafió en ${modeName} a superar ${this.challenge.score.toLocaleString("es-AR")} pts!`;
     this.dom.coverChallengeBanner.textContent = msg;
-    this.dom.coverChallengeBanner.classList.remove("hidden");
+    this._setVisible(this.dom.coverChallengeBanner, true);
     this.dom.nameChallengeBanner.textContent = msg;
-    this.dom.nameChallengeBanner.classList.remove("hidden");
+    this._setVisible(this.dom.nameChallengeBanner, true);
   }
 
   _syncPlayerHeader() {
     if (this.playerName) {
       this.dom.headerPlayerName.textContent = this.playerName;
-      this.dom.headerPlayerPill.classList.remove("hidden");
+      this._setVisible(this.dom.headerPlayerPill, true);
     } else {
-      this.dom.headerPlayerPill.classList.add("hidden");
+      this._setVisible(this.dom.headerPlayerPill, false);
     }
   }
 
@@ -334,10 +340,10 @@ class ArenaApp {
       this.stopCurrentMode(false);
     }
     this.currentScreen = name;
-    this.dom.screenCover.classList.toggle("hidden", name !== "cover");
-    this.dom.screenName.classList.toggle("hidden", name !== "name");
-    this.dom.screenMenu.classList.toggle("hidden", name !== "menu");
-    this.dom.screenArena.classList.toggle("hidden", name !== "arena");
+    this._setVisible(this.dom.screenCover, name === "cover");
+    this._setVisible(this.dom.screenName, name === "name");
+    this._setVisible(this.dom.screenMenu, name === "menu");
+    this._setVisible(this.dom.screenArena, name === "arena");
 
     if (name === "name") {
       this.dom.summonerNameStepInput.value = this.playerName || "";
@@ -352,10 +358,10 @@ class ArenaApp {
 
   showToast(message) {
     this.dom.toastBanner.textContent = message;
-    this.dom.toastBanner.classList.remove("hidden");
+    this._setVisible(this.dom.toastBanner, true);
     if (this.toastTimer) clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => {
-      this.dom.toastBanner.classList.add("hidden");
+      this._setVisible(this.dom.toastBanner, false);
     }, 2600);
   }
 
@@ -547,9 +553,9 @@ class ArenaApp {
 
     if (this.challenge && this.challenge.mode === this.currentModeId) {
       this.dom.activeChallengePill.textContent = `⚔ Desafío de ${this.challenge.rival}: superar ${this.challenge.score.toLocaleString("es-AR")} pts`;
-      this.dom.activeChallengePill.classList.remove("hidden");
+      this._setVisible(this.dom.activeChallengePill, true);
     } else {
-      this.dom.activeChallengePill.classList.add("hidden");
+      this._setVisible(this.dom.activeChallengePill, false);
     }
   }
 
@@ -585,16 +591,16 @@ class ArenaApp {
     const cfg = MODE_CONFIG[modeId];
     const isPractice = Boolean(cfg.isPractice);
 
-    this.dom.competitiveConfigBar.classList.toggle("hidden", isPractice);
-    this.dom.practiceConfigBar.classList.toggle("hidden", !isPractice);
-    this.dom.leaderboardSidebar.classList.toggle("hidden", isPractice);
+    this._setVisible(this.dom.competitiveConfigBar, !isPractice);
+    this._setVisible(this.dom.practiceConfigBar, isPractice);
+    this._setVisible(this.dom.leaderboardSidebar, !isPractice);
     this.dom.arenaLayoutGrid.classList.toggle("full-width", isPractice);
 
     this._renderDifficultySelector();
     this._renderBriefing();
     this._renderKeyHints();
-    this.dom.summaryOverlay.classList.add("hidden");
-    this.dom.briefingOverlay.classList.remove("hidden");
+    this._setVisible(this.dom.summaryOverlay, false);
+    this._setVisible(this.dom.briefingOverlay, true);
 
     this.showScreen("arena");
     if (!isPractice) {
@@ -742,7 +748,7 @@ class ArenaApp {
 
     // Modal de Ranking Global
     this.dom.closeRankingModalBtn.addEventListener("click", () => {
-      this.dom.rankingModal.classList.add("hidden");
+      this._setVisible(this.dom.rankingModal, false);
     });
     this.dom.rankingModeTabs.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-rank-mode]");
@@ -753,12 +759,12 @@ class ArenaApp {
     // Modal de Ajustes y Controles
     this.dom.openKeybindsBtn.addEventListener("click", () => {
       this._syncKeybindModalUi();
-      this.dom.keybindsModal.classList.remove("hidden");
+      this._setVisible(this.dom.keybindsModal, true);
     });
     const closeModal = () => {
       this.listeningBindKey = null;
       this._syncKeybindModalUi();
-      this.dom.keybindsModal.classList.add("hidden");
+      this._setVisible(this.dom.keybindsModal, false);
     };
     this.dom.closeKeybindsBtn.addEventListener("click", closeModal);
     this.dom.saveKeybindsBtn.addEventListener("click", closeModal);
@@ -886,7 +892,7 @@ class ArenaApp {
     this.modalRankMode = COMPETITIVE_MODES.includes(modeId) ? modeId : "kiting";
     const cfg = MODE_CONFIG[this.modalRankMode];
     this.dom.rankingModalSubtitle.textContent = cfg.shortName;
-    this.dom.rankingModal.classList.remove("hidden");
+    this._setVisible(this.dom.rankingModal, true);
 
     this.dom.rankingModeTabs.querySelectorAll("[data-rank-mode]").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.rankMode === this.modalRankMode);
@@ -948,8 +954,8 @@ class ArenaApp {
     this.isRunning = true;
     this.lastFrameTime = performance.now();
 
-    this.dom.briefingOverlay.classList.add("hidden");
-    this.dom.summaryOverlay.classList.add("hidden");
+    this._setVisible(this.dom.briefingOverlay, false);
+    this._setVisible(this.dom.summaryOverlay, false);
     this.dom.restartBtn.disabled = false;
     this.dom.stopBtn.disabled = false;
     this.dom.sessionStatusDot.classList.add("running");
@@ -969,8 +975,8 @@ class ArenaApp {
     this.dom.sessionStatusText.textContent = "Listo para jugar";
 
     if (!showSummary) {
-      this.dom.summaryOverlay.classList.add("hidden");
-      this.dom.briefingOverlay.classList.remove("hidden");
+      this._setVisible(this.dom.summaryOverlay, false);
+      this._setVisible(this.dom.briefingOverlay, true);
       this._startIdleRender();
     }
   }
@@ -1018,7 +1024,8 @@ class ArenaApp {
 
     // Resultado contra el desafío si llegó por link de reto
     if (this.challenge && this.challenge.mode === this.currentModeId) {
-      this.dom.summaryChallengeResult.classList.remove("hidden", "won", "lost");
+      this._setVisible(this.dom.summaryChallengeResult, true);
+      this.dom.summaryChallengeResult.classList.remove("won", "lost");
       if (score > this.challenge.score) {
         this.dom.summaryChallengeResult.classList.add("won");
         this.dom.summaryChallengeResult.textContent = `🏆 ¡Superaste el desafío de ${this.challenge.rival} (${this.challenge.score.toLocaleString("es-AR")} pts)!`;
@@ -1028,7 +1035,7 @@ class ArenaApp {
         this.dom.summaryChallengeResult.textContent = `Te faltaron ${diff.toLocaleString("es-AR")} pts para superar a ${this.challenge.rival}.`;
       }
     } else {
-      this.dom.summaryChallengeResult.classList.add("hidden");
+      this._setVisible(this.dom.summaryChallengeResult, false);
     }
 
     this.dom.summaryMetricsGrid.innerHTML = (result.displayMetrics || [])
@@ -1046,7 +1053,7 @@ class ArenaApp {
     this.dom.summaryPbDelta.textContent = "";
     this.dom.summarySaveStatus.textContent = "Guardando puntaje...";
     this.dom.summaryRankingList.innerHTML = `<div class="lb-empty">Actualizando Ranking...</div>`;
-    this.dom.summaryOverlay.classList.remove("hidden");
+    this._setVisible(this.dom.summaryOverlay, true);
 
     try {
       const response = await fetch("/api/scores", {
@@ -1122,7 +1129,7 @@ class ArenaApp {
     if (!rows.length) {
       return `
         <div class="lb-empty">
-          Todavía no hay partidas en este modo.<br />¡Jugá la primera y marcá el Récord!
+          Todavía no hay partidas en este modo.<br />¡Juega la primera y marca el Récord!
         </div>
       `;
     }

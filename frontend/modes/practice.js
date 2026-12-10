@@ -1,6 +1,6 @@
 /**
  * Modo 5: Modo de Prueba (Práctica de Combos + Smite)
- * Practicá sin presión de derrota: combiná habilidades de ejecución
+ * Practica sin presión de derrota: combina habilidades de ejecución
  * (Nunu Q, Kalista E, Xayah E, Lee Sin Q2, Cho'Gath R) con Smite (600 / 1000 / 1400)
  * sobre Barón Nashor, Dragón Anciano o Heraldo de la Grieta.
  */
@@ -10,7 +10,7 @@ import {
   drawArenaFloor,
   drawBottomHud,
   drawChampionUnit,
-} from "/hud.js";
+} from "/hud.js?v=4";
 
 export const PRACTICE_OBJECTIVES = {
   baron: {
@@ -50,7 +50,7 @@ export const PRACTICE_CHAMPS = {
     skillKey: "q",
     skillName: "Q — Voracidad",
     damageType: "Daño verdadero fijo",
-    tip: "Presioná Q + Smite (D/F) apenas la vida cruce el umbral cian combinado.",
+    tip: "Presiona Q + Smite (D/F) apenas la vida cruce el umbral cian combinado.",
     autoStacks: false,
   },
   kalista: {
@@ -60,7 +60,7 @@ export const PRACTICE_CHAMPS = {
     skillKey: "e",
     skillName: "E — Desgarrar",
     damageType: "Daño por lanzas acumuladas",
-    tip: "Acumulá lanzas (autoataque automático o tecla A / clic en el jefe) y presioná E + Smite.",
+    tip: "Acumula lanzas (autoataque automático o tecla A / clic en el jefe) y presiona E + Smite.",
     autoStacks: true,
     stackLabel: "Lanzas",
   },
@@ -71,7 +71,7 @@ export const PRACTICE_CHAMPS = {
     skillKey: "e",
     skillName: "E — Invocadora de Cuchillas",
     damageType: "Daño explosivo por plumas",
-    tip: "Dejá plumas detrás del objetivo (automático o tecla A / clic) y llamalas con E + Smite.",
+    tip: "Deja plumas detrás del objetivo (automático o tecla A / clic) y llámalas con E + Smite.",
     autoStacks: true,
     stackLabel: "Plumas",
   },
@@ -82,7 +82,7 @@ export const PRACTICE_CHAMPS = {
     skillKey: "q",
     skillName: "Q2 — Golpe Resonante",
     damageType: "Escala con vida faltante",
-    tip: "El daño de Q2 sube mientras baja la vida del objetivo. Combiná Q + Smite al cruzar el umbral.",
+    tip: "El daño de Q2 sube mientras baja la vida del objetivo. Combina Q + Smite al cruzar el umbral.",
     autoStacks: false,
   },
   chogath: {
@@ -92,7 +92,7 @@ export const PRACTICE_CHAMPS = {
     skillKey: "r",
     skillName: "R — Festín",
     damageType: "Daño verdadero fijo (1200+)",
-    tip: "Presioná R + Smite (D/F) en simultáneo para asegurar objetivos a más de 2500 HP.",
+    tip: "Presiona R + Smite (D/F) en simultáneo para asegurar objetivos a más de 2500 HP.",
     autoStacks: false,
   },
 };
@@ -251,7 +251,7 @@ export class PracticeMode {
       this.ctx.effects.addFloatingText(
         this.boss.x,
         this.boss.y - 68,
-        this.champKey === "kalista" ? "Acumulá lanzas primero (A)" : "Dejá plumas primero (A)",
+        this.champKey === "kalista" ? "Acumula lanzas primero (A)" : "Deja plumas primero (A)",
         { color: "#F39C12", size: 15, duration: 1.0 }
       );
       return;
@@ -373,7 +373,7 @@ export class PracticeMode {
       });
       this.feedbackBanner = {
         title: `QUEDÓ A ${leftover} HP`,
-        sub: "Esperá un instante más hasta cruzar la marca cian. Podés reiniciar o esperar enfriamiento.",
+        sub: "Espera un instante más hasta cruzar la marca cian. Puedes reiniciar o esperar enfriamiento.",
         color: "#FF5A65",
       };
     }
@@ -500,7 +500,7 @@ export class PracticeMode {
     const champ = this._getChamp();
     ctx.fillText(
       inComboRange
-        ? `¡EN RANGO DE COMBO! PRESIONÁ [${champ.skillKey.toUpperCase()} + ${this.ctx.keybinds.smite.toUpperCase()}/F]`
+        ? `¡EN RANGO DE COMBO! PRESIONA [${champ.skillKey.toUpperCase()} + ${this.ctx.keybinds.smite.toUpperCase()}/F]`
         : `UMBRAL COMBINADO: ${combined.toLocaleString("es-AR")} HP`,
       x + barW,
       y - 10
@@ -623,7 +623,7 @@ export class PracticeMode {
 
     ctx.fillStyle = readyToExecute ? "#2EE59D" : COLORS.goldBright;
     ctx.font = "800 11px 'Inter', sans-serif";
-    ctx.fillText(readyToExecute ? "¡EJECUTÁ AHORA!" : "UMBRAL TOTAL", x + 20, y + 183);
+    ctx.fillText(readyToExecute ? "¡EJECUTA AHORA!" : "UMBRAL TOTAL", x + 20, y + 183);
     ctx.textAlign = "right";
     ctx.font = "900 18px 'Inter', sans-serif";
     ctx.fillText(`${combined.toLocaleString("es-AR")} HP`, x + w - 20, y + 184);

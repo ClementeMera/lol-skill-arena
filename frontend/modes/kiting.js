@@ -14,7 +14,7 @@ import {
   drawBottomHud,
   drawChampionUnit,
   drawTopBadges,
-} from "/hud.js";
+} from "/hud.js?v=4";
 
 const DIFFICULTIES = {
   early: {
